@@ -1,0 +1,89 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_grocery_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_grocery_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1474934400; train 888833->621970 (<T), test 127478->81857 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=40,929, report on test=40,928
+  Train: 621,970
+  Test: 40,928
+  Vocab: 41,320
+  Steps/Epoch: 4,859
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (41321, 384), cold items 2351 (ID=0, text only), id_dropout=0.1, text_only=False
+  Trainable parameters: 5,741,440
+
+[3] Training for 25 epochs (Warmup steps: 5000)...
+[NORM] mean item-vector norm: warm 0.255 / cold(text-only) 0.229
+    Step 1000/4859 | Loss: 9.8470 | LR: 2.00e-04
+    Step 2000/4859 | Loss: 9.3903 | LR: 4.00e-04
+    Step 3000/4859 | Loss: 9.1416 | LR: 6.00e-04
+    Step 4000/4859 | Loss: 8.9779 | LR: 8.00e-04
+  Epoch  1/25 | Loss: 8.8733 | Avg Hit@10: 0.0164
+    PERBUCKET ep1 >365d=0.0162 180-365d=0.0120 90-180d=0.0172 30-90d=0.0202 short=0.1661
+    VALSEL ep1 val_avg=0.0164 test>365d=0.0133
+    Step 1000/4859 | Loss: 8.1160 | LR: 9.93e-04
+    Step 2000/4859 | Loss: 8.1100 | LR: 9.84e-04
+    Step 3000/4859 | Loss: 8.1057 | LR: 9.75e-04
+    Step 4000/4859 | Loss: 8.0961 | LR: 9.67e-04
+  Epoch  2/25 | Loss: 8.0927 | Avg Hit@10: 0.0223
+    PERBUCKET ep2 >365d=0.0192 180-365d=0.0186 90-180d=0.0230 30-90d=0.0286 short=0.1825
+    VALSEL ep2 val_avg=0.0223 test>365d=0.0173
+    Step 1000/4859 | Loss: 7.7090 | LR: 9.51e-04
+    Step 2000/4859 | Loss: 7.7359 | LR: 9.42e-04
+    Step 3000/4859 | Loss: 7.7567 | LR: 9.34e-04
+    Step 4000/4859 | Loss: 7.7743 | LR: 9.25e-04
+  Epoch  3/25 | Loss: 7.7867 | Avg Hit@10: 0.0229
+    PERBUCKET ep3 >365d=0.0192 180-365d=0.0167 90-180d=0.0249 30-90d=0.0309 short=0.1897
+    VALSEL ep3 val_avg=0.0229 test>365d=0.0188
+    Step 1000/4859 | Loss: 7.4752 | LR: 9.09e-04
+    Step 2000/4859 | Loss: 7.5171 | LR: 9.01e-04
+    Step 3000/4859 | Loss: 7.5439 | LR: 8.92e-04
+    Step 4000/4859 | Loss: 7.5669 | LR: 8.83e-04
+  Epoch  4/25 | Loss: 7.5863 | Avg Hit@10: 0.0226
+    PERBUCKET ep4 >365d=0.0189 180-365d=0.0190 90-180d=0.0243 30-90d=0.0282 short=0.1952
+    Step 1000/4859 | Loss: 7.2995 | LR: 8.67e-04
+    Step 2000/4859 | Loss: 7.3503 | LR: 8.59e-04
+    Step 3000/4859 | Loss: 7.3815 | LR: 8.50e-04
+    Step 4000/4859 | Loss: 7.4055 | LR: 8.42e-04
+  Epoch  5/25 | Loss: 7.4258 | Avg Hit@10: 0.0221
+    PERBUCKET ep5 >365d=0.0188 180-365d=0.0181 90-180d=0.0234 30-90d=0.0280 short=0.1926
+    Step 1000/4859 | Loss: 7.1399 | LR: 8.26e-04
+    Step 2000/4859 | Loss: 7.1925 | LR: 8.17e-04
+    Step 3000/4859 | Loss: 7.2320 | LR: 8.09e-04
+    Step 4000/4859 | Loss: 7.2670 | LR: 8.00e-04
+  Epoch  6/25 | Loss: 7.2909 | Avg Hit@10: 0.0218
+    PERBUCKET ep6 >365d=0.0178 180-365d=0.0174 90-180d=0.0245 30-90d=0.0273 short=0.1937
+    Step 1000/4859 | Loss: 7.0191 | LR: 7.84e-04
+    Step 2000/4859 | Loss: 7.0701 | LR: 7.75e-04
+    Step 3000/4859 | Loss: 7.1115 | LR: 7.67e-04
+    Step 4000/4859 | Loss: 7.1440 | LR: 7.58e-04
+  Epoch  7/25 | Loss: 7.1704 | Avg Hit@10: 0.0214
+    PERBUCKET ep7 >365d=0.0196 180-365d=0.0155 90-180d=0.0247 30-90d=0.0259 short=0.1909
+    Step 1000/4859 | Loss: 6.9017 | LR: 7.42e-04
+    Step 2000/4859 | Loss: 6.9551 | LR: 7.34e-04
+    Step 3000/4859 | Loss: 6.9968 | LR: 7.25e-04
+    Step 4000/4859 | Loss: 7.0331 | LR: 7.17e-04
+  Epoch  8/25 | Loss: 7.0577 | Avg Hit@10: 0.0193
+    PERBUCKET ep8 >365d=0.0180 180-365d=0.0148 90-180d=0.0217 30-90d=0.0227 short=0.1904
+  Early stopping at epoch 8
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0281       0.0162
+90-180d      0.0232       0.0118
+180-365d     0.0189       0.0107
+>365d        0.0188       0.0092
+short        0.1847       0.1520
+
+Model saved to: ck/grocery_drop0.1.pt

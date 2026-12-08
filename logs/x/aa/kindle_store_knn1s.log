@@ -1,0 +1,37 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1456099200; train 1943313->1360120 (<T), test 139813->93553 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=46,777, report on test=46,776
+  Train: 1,360,120
+  Test: 46,776
+  Vocab: 98,824
+  Steps/Epoch: 10,625
+
+[2] Creating model...
+  Trainable parameters: 13,052,800
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+[X1] TextKNN baseline: text (98825, 384)
+[POP] grid [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0] windows [7, 14, 30, 60, 90, 180] scales [1.0] -> /root/aa/kindle_store_knn1s.npz; rep w=0 >365d hit 0.0089
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0261       0.0117
+90-180d      0.0193       0.0081
+180-365d     0.0105       0.0043
+>365d        0.0089       0.0039
+short        0.0600       0.0279
+
+Model saved to: ck/kindle_store_none.pt

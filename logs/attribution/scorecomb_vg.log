@@ -1,0 +1,23 @@
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+V=17408 test=55220 val=27610 test_half=27610
+
+[backbone + λ·trailing-pop (scalar blend)] best λ=0 (val-selected)
+  bucket       Hit@10
+  30-90d       0.1097
+  90-180d      0.0906
+  180-365d     0.0791
+  >365d        0.0300
+  short        0.2024
+
+[backbone + λ·A2-prior-embedding (scalar blend)] best λ=0.3 (val-selected)
+  bucket       Hit@10
+  30-90d       0.1163
+  90-180d      0.0906
+  180-365d     0.0860
+  >365d        0.0371
+  short        0.1976
+
+[backbone only] test-half >365d(≥365)=0.0300
+
+[exited with code 0]

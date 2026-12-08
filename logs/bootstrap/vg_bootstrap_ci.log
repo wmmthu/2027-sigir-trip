@@ -1,0 +1,10 @@
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+
+≥365d paired bootstrap 95% CI (n=10622, B=5000)
+  backbone Hit@10=0.0304  A2=0.0651  strict-A2=0.0568  trailTrendPop=0.0432
+  A2 - backbone                    Δ=+0.0347  95%CI[+0.0308,+0.0388] *
+  strict-A2 - backbone             Δ=+0.0264  95%CI[+0.0228,+0.0300] *
+  strict-A2 - trailing-TrendPop    Δ=+0.0136  95%CI[+0.0082,+0.0188] *
+
+[exited with code 0]

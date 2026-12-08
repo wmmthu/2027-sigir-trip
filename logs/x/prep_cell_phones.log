@@ -1,0 +1,6 @@
+reading /workspace/data/deltagate/Cell_Phones_and_Accessories_5.json.gz
+raw lines 1128437, users(raw) 157212, items(raw) 48186
+item_vocab_size 48186
+test_samples 157190  train_samples 813969
+test bucket dist: {'>365d': 28529, 'short': 71882, '180-365d': 23236, '90-180d': 16867, '30-90d': 16676}
+WROTE /workspace/data/deltagate/amazon_cell_phones_processed.pkl

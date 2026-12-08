@@ -1,0 +1,9 @@
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_electronics_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+electronics: 报告半边 ≥365d WindowPop Hit@10（按名次）30d 0.0107 / 60d 0.0103 / 90d 0.0101 / 180d 0.0102
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_electronics_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+electronics preT seen items 144275
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_electronics_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+electronics: 报告半边 ≥365d WindowPop Hit@10（按名次）7d 0.0111 / 14d 0.0111 / 30d 0.0107 / 60d 0.0103 / 90d 0.0101 / 180d 0.0102

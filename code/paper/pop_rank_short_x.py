@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# 探索性（事后，阶段 X 之后）：在 WindowPop 网格中加入 7、14 天窗口，检验"衰减热门在 Movies 更好"是否只是因为固定窗口网格最短 30 天。
+"""阶段 W-B/W-A：WindowPop 的逐用户目标名次（q=0.7，W∈{30,60,90,180}，选择/报告两半）。
+计数口径同 pop_baselines_v.py：回流所在窗口的前一个窗口里、所有样本目标的计数；p=0 回退 T 前全局计数。
+名次 = 1 + 计数严格更高的物品数 + 计数相同且编号更小的物品数（并列按物品编号打破；与 Hit@10 的 most_common 打破方式可能略有不同）。
+同时输出 hit（名次 ≤ 10），供新类目（W-A）的 WindowPop 选窗使用。
+输出 results/w/<tag>_windowpop_short_rank.npz: windows, {val,rep}_{rank[n,W],hit[n,W],bucket,target}
+用法: python pop_rank_w.py <tag>
+"""
+import sys, os
+import numpy as np
+sys.path.insert(0, '/root/ext/deltagate_src')
+from data_adapter import load_data
+
+tag = sys.argv[1]; q = 0.7; WINS = [7, 14, 30, 60, 90, 180]
+OUT = '/workspace/studies/anchors/2607.19802_deltagate/results/x/explore'; os.makedirs(OUT, exist_ok=True)
+d = load_data(f'/workspace/data/deltagate/amazon_{tag}_processed.pkl', seed=42)
+full = d['train_samples']; test = d['test_samples']; V = int(d['item_vocab_size'])
+tt = np.array([s.get('target_time', 0) for s in full if s.get('target_time', 0)])
+T = float(np.quantile(tt, q))
+pre = [s for s in full if s.get('target_time', 0) and s['target_time'] < T]
+test = [s for s in test if s.get('target_time', 0) and s['target_time'] >= T]
+halves = {'val': test[0::2], 'rep': test[1::2]}
+glob = np.zeros(V + 1, dtype=np.int64)
+for s in pre:
+    glob[int(s['target_item'])] += 1
+t0 = min(s['target_time'] for s in full if s.get('target_time')); t1 = max(s['target_time'] for s in full if s.get('target_time'))
+res = {'windows': np.array(WINS)}
+for nm, ss in halves.items():
+    res[f'{nm}_target'] = np.array([int(s['target_idx']) for s in ss]); res[f'{nm}_bucket'] = np.array([s['bucket'] for s in ss])
+    res[f'{nm}_rank'] = np.zeros((len(ss), len(WINS)), dtype=np.int32)
+idx = np.arange(V + 1)
+
+
+def rank_table(cnt):
+    """每个物品的名次（计数降序，并列按编号升序）；第 0 号 padding 排在最后。"""
+    c = cnt.astype(np.int64).copy(); c[0] = -1
+    order = np.lexsort((idx, -c)); rk = np.empty(V + 1, dtype=np.int64); rk[order] = np.arange(1, V + 2)
+    return rk
+
+
+for wi, wd in enumerate(WINS):
+    L = wd * 86400; N = int((t1 - t0) // L) + 1
+    cnt = np.zeros((N, V + 1), dtype=np.int64)
+    for s in full:
+        t = s.get('target_time')
+        if t:
+            cnt[min(N - 1, int((t - t0) // L)), int(s['target_item'])] += 1
+    cache = {}
+    for nm, ss in halves.items():
+        r = res[f'{nm}_rank']
+        for i, s in enumerate(ss):
+            p = min(N, int((s['target_time'] - t0) // L))
+            if p not in cache:
+                cache[p] = rank_table(cnt[p - 1] if 1 <= p <= N else glob)
+            r[i, wi] = cache[p][int(s['target_idx'])]
+for nm in halves:
+    res[f'{nm}_hit'] = (res[f'{nm}_rank'] <= 10).astype(np.int8)
+np.savez_compressed(os.path.join(OUT, f'{tag}_windowpop_short_rank.npz'), **res)
+m = res['rep_bucket'] == '>365d'
+print(f'{tag}: 报告半边 ≥365d WindowPop Hit@10（按名次）' + ' / '.join(f'{w}d {res["rep_hit"][m, i].mean():.4f}' for i, w in enumerate(WINS)))

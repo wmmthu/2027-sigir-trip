@@ -1,0 +1,4 @@
+[02:35] toys_games train dn
+[04:18] toys_games eval dn1
+[04:20] toys_games eval dncal1
+[04:26] toys_games X DONE: dntrain dn1 dncal1

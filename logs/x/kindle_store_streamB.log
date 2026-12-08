@@ -1,0 +1,8 @@
+[02:09] kindle_store eval reg_trip1
+[02:21] kindle_store eval knn1
+[02:23] kindle_store eval textcal1
+[02:35] kindle_store eval unical1
+[02:52] kindle_store eval rawz1
+[03:05] kindle_store eval logn1
+[03:18] kindle_store eval tripdec1
+[03:38] kindle_store X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

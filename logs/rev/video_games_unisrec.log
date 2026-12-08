@@ -1,0 +1,81 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1440374400; train 387125->270958 (<T), test 55220->31188 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=15,594, report on test=15,594
+  Train: 270,958
+  Test: 15,594
+  Vocab: 17,408
+  Steps/Epoch: 2,116
+
+[2] Creating model...
+[TEXT] UniSRec-style item encoder: PW+MoE(8) + ID, text (17409, 384)
+  Trainable parameters: 3,030,912
+
+[3] Training for 25 epochs (Warmup steps: 2645)...
+    Step 1000/2116 | Loss: 8.7960 | LR: 3.78e-04
+    Step 2000/2116 | Loss: 8.2917 | LR: 7.56e-04
+  Epoch  1/25 | Loss: 8.2551 | Avg Hit@10: 0.0119
+    PERBUCKET ep1 >365d=0.0100 180-365d=0.0117 90-180d=0.0117 30-90d=0.0142 short=0.0478
+    VALSEL ep1 val_avg=0.0119 test>365d=0.0087
+    Step 1000/2116 | Loss: 7.3240 | LR: 9.91e-04
+    Step 2000/2116 | Loss: 7.2573 | LR: 9.71e-04
+  Epoch  2/25 | Loss: 7.2522 | Avg Hit@10: 0.0154
+    PERBUCKET ep2 >365d=0.0081 180-365d=0.0171 90-180d=0.0158 30-90d=0.0206 short=0.0614
+    VALSEL ep2 val_avg=0.0154 test>365d=0.0151
+    Step 1000/2116 | Loss: 6.8524 | LR: 9.48e-04
+    Step 2000/2116 | Loss: 6.8645 | LR: 9.29e-04
+  Epoch  3/25 | Loss: 6.8694 | Avg Hit@10: 0.0152
+    PERBUCKET ep3 >365d=0.0114 180-365d=0.0152 90-180d=0.0151 30-90d=0.0192 short=0.0700
+    Step 1000/2116 | Loss: 6.6129 | LR: 9.06e-04
+    Step 2000/2116 | Loss: 6.6462 | LR: 8.86e-04
+  Epoch  4/25 | Loss: 6.6518 | Avg Hit@10: 0.0156
+    PERBUCKET ep4 >365d=0.0103 180-365d=0.0166 90-180d=0.0172 30-90d=0.0185 short=0.0690
+    VALSEL ep4 val_avg=0.0156 test>365d=0.0104
+    Step 1000/2116 | Loss: 6.4293 | LR: 8.64e-04
+    Step 2000/2116 | Loss: 6.4820 | LR: 8.44e-04
+  Epoch  5/25 | Loss: 6.4897 | Avg Hit@10: 0.0167
+    PERBUCKET ep5 >365d=0.0103 180-365d=0.0147 90-180d=0.0213 30-90d=0.0206 short=0.0745
+    VALSEL ep5 val_avg=0.0167 test>365d=0.0095
+    Step 1000/2116 | Loss: 6.2835 | LR: 8.22e-04
+    Step 2000/2116 | Loss: 6.3438 | LR: 8.02e-04
+  Epoch  6/25 | Loss: 6.3502 | Avg Hit@10: 0.0139
+    PERBUCKET ep6 >365d=0.0105 180-365d=0.0142 90-180d=0.0151 30-90d=0.0156 short=0.0749
+    Step 1000/2116 | Loss: 6.1495 | LR: 7.80e-04
+    Step 2000/2116 | Loss: 6.2159 | LR: 7.60e-04
+  Epoch  7/25 | Loss: 6.2242 | Avg Hit@10: 0.0120
+    PERBUCKET ep7 >365d=0.0097 180-365d=0.0083 90-180d=0.0158 30-90d=0.0142 short=0.0759
+    Step 1000/2116 | Loss: 6.0317 | LR: 7.38e-04
+    Step 2000/2116 | Loss: 6.1014 | LR: 7.18e-04
+  Epoch  8/25 | Loss: 6.1106 | Avg Hit@10: 0.0122
+    PERBUCKET ep8 >365d=0.0094 180-365d=0.0122 90-180d=0.0158 30-90d=0.0114 short=0.0728
+    Step 1000/2116 | Loss: 5.9275 | LR: 6.96e-04
+    Step 2000/2116 | Loss: 5.9945 | LR: 6.76e-04
+  Epoch  9/25 | Loss: 6.0045 | Avg Hit@10: 0.0113
+    PERBUCKET ep9 >365d=0.0111 180-365d=0.0098 90-180d=0.0110 30-90d=0.0135 short=0.0709
+    Step 1000/2116 | Loss: 5.8292 | LR: 6.54e-04
+    Step 2000/2116 | Loss: 5.8948 | LR: 6.34e-04
+  Epoch 10/25 | Loss: 5.9045 | Avg Hit@10: 0.0118
+    PERBUCKET ep10 >365d=0.0092 180-365d=0.0122 90-180d=0.0137 30-90d=0.0121 short=0.0714
+  Early stopping at epoch 10
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0139       0.0083
+90-180d      0.0082       0.0044
+180-365d     0.0082       0.0040
+>365d        0.0095       0.0041
+short        0.0678       0.0484
+
+Model saved to: ck/video_games_unisrec.pt

@@ -1,0 +1,4 @@
+[02:52] sports_outdoors train dn
+[06:22] sports_outdoors eval dn1
+[06:24] sports_outdoors eval dncal1
+[06:37] sports_outdoors X DONE: dntrain dn1 dncal1

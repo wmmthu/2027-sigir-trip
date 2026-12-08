@@ -1,0 +1,4 @@
+[04:32] movies_tv train dn
+[06:27] movies_tv eval dn1
+[06:29] movies_tv eval dncal1
+[06:36] movies_tv X DONE: dntrain dn1 dncal1

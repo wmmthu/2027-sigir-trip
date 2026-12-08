@@ -1,0 +1,6 @@
+reading /workspace/data/deltagate/Automotive_5.json.gz
+raw lines 1711519, users(raw) 193651, items(raw) 79437
+item_vocab_size 79437
+test_samples 193621  train_samples 1324157
+test bucket dist: {'90-180d': 19303, '30-90d': 20191, 'short': 101574, '>365d': 28196, '180-365d': 24357}
+WROTE /workspace/data/deltagate/amazon_automotive_processed.pkl

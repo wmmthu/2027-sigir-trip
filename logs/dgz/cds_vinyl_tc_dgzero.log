@@ -1,0 +1,77 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_cds_vinyl_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_cds_vinyl_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1414454400; train 1218826->852837 (<T), test 112319->63953 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/root/DeltaGate/train.py:249: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+  Train: 852,837
+  Test: 63,953
+  Vocab: 73,713
+  Steps/Epoch: 6,662
+
+[2] Creating model...
+  Trainable parameters: 66,304
+
+[3] Training for 15 epochs (Warmup steps: 4996)...
+    Step 1000/6662 | Loss: 7.8351 | LR: 2.00e-04
+    Step 2000/6662 | Loss: 7.6449 | LR: 4.00e-04
+    Step 3000/6662 | Loss: 7.5780 | LR: 6.00e-04
+    Step 4000/6662 | Loss: 7.5421 | LR: 8.01e-04
+    Step 5000/6662 | Loss: 7.5207 | LR: 1.00e-03
+    Step 6000/6662 | Loss: 7.5084 | LR: 9.89e-04
+  Epoch  1/15 | Loss: 7.5036 | Avg Hit@10: 0.0123
+    PERBUCKET ep1 >365d=0.0068 180-365d=0.0123 90-180d=0.0138 30-90d=0.0161 short=0.0894
+    Step 1000/6662 | Loss: 7.4503 | LR: 9.72e-04
+    Step 2000/6662 | Loss: 7.4454 | LR: 9.61e-04
+    Step 3000/6662 | Loss: 7.4466 | LR: 9.51e-04
+    Step 4000/6662 | Loss: 7.4424 | LR: 9.40e-04
+    Step 5000/6662 | Loss: 7.4419 | LR: 9.30e-04
+    Step 6000/6662 | Loss: 7.4419 | LR: 9.19e-04
+  Epoch  2/15 | Loss: 7.4441 | Avg Hit@10: 0.0123
+    PERBUCKET ep2 >365d=0.0068 180-365d=0.0123 90-180d=0.0138 30-90d=0.0161 short=0.0894
+    Step 1000/6662 | Loss: 7.4281 | LR: 9.02e-04
+    Step 2000/6662 | Loss: 7.4367 | LR: 8.91e-04
+    Step 3000/6662 | Loss: 7.4396 | LR: 8.81e-04
+    Step 4000/6662 | Loss: 7.4420 | LR: 8.70e-04
+    Step 5000/6662 | Loss: 7.4440 | LR: 8.60e-04
+    Step 6000/6662 | Loss: 7.4417 | LR: 8.49e-04
+  Epoch  3/15 | Loss: 7.4428 | Avg Hit@10: 0.0123
+    PERBUCKET ep3 >365d=0.0068 180-365d=0.0123 90-180d=0.0138 30-90d=0.0161 short=0.0894
+    Step 1000/6662 | Loss: 7.4322 | LR: 8.32e-04
+    Step 2000/6662 | Loss: 7.4422 | LR: 8.21e-04
+    Step 3000/6662 | Loss: 7.4411 | LR: 8.10e-04
+    Step 4000/6662 | Loss: 7.4411 | LR: 8.00e-04
+    Step 5000/6662 | Loss: 7.4409 | LR: 7.89e-04
+    Step 6000/6662 | Loss: 7.4418 | LR: 7.79e-04
+  Epoch  4/15 | Loss: 7.4425 | Avg Hit@10: 0.0123
+    PERBUCKET ep4 >365d=0.0068 180-365d=0.0123 90-180d=0.0138 30-90d=0.0161 short=0.0894
+    Step 1000/6662 | Loss: 7.4244 | LR: 7.61e-04
+    Step 2000/6662 | Loss: 7.4321 | LR: 7.51e-04
+    Step 3000/6662 | Loss: 7.4358 | LR: 7.40e-04
+    Step 4000/6662 | Loss: 7.4356 | LR: 7.30e-04
+    Step 5000/6662 | Loss: 7.4407 | LR: 7.19e-04
+    Step 6000/6662 | Loss: 7.4414 | LR: 7.09e-04
+  Epoch  5/15 | Loss: 7.4432 | Avg Hit@10: 0.0123
+    PERBUCKET ep5 >365d=0.0068 180-365d=0.0123 90-180d=0.0138 30-90d=0.0161 short=0.0894
+  Early stopping at epoch 5
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0161       0.0086
+90-180d      0.0138       0.0072
+180-365d     0.0123       0.0058
+>365d        0.0068       0.0033
+short        0.0894       0.0708
+
+Model saved to: ck/cds_vinyl_tc_dgzero.pt

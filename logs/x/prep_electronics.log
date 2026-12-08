@@ -1,0 +1,6 @@
+reading /workspace/data/deltagate/Electronics_5.json.gz
+raw lines 6739590, users(raw) 728719, items(raw) 160052
+item_vocab_size 160052
+test_samples 728678  train_samples 5282071
+test bucket dist: {'short': 325158, '90-180d': 74796, '>365d': 152895, '30-90d': 73188, '180-365d': 102641}
+WROTE /workspace/data/deltagate/amazon_electronics_processed.pkl

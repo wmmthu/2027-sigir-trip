@@ -1,0 +1,41 @@
+======================================================================
+Training: gru4rec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1471219200; train 1412548->988333 (<T), test 208148->124475 (>=T post-cut returners)
+  [val_split] select on val=62,238, report on test=62,237
+  Train: 988,333
+  Test: 62,237
+  Vocab: 78,772
+  Steps/Epoch: 7,721
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (78773, 384), cold items 5555 (ID=0, text only), id_dropout=0.3, text_only=False
+/root/DeltaGate/train.py:546: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(args.output, map_location='cpu'), strict=False)
+  Trainable parameters: 10,231,168
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+[NORM] mean item-vector norm: warm 2.549 / cold(text-only) 2.210
+[NORM] cold_norm_align ON: cold vectors rescaled to warm mean norm (prior pooling included)
+/root/DeltaGate/train.py:553: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(args.output, map_location='cpu'), strict=False)
+[POP] grid [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0] windows [30, 60, 90, 180] scales [0.5, 0.75, 1.0, 1.25, 1.5, 2.0] -> /root/w/toys_games_grutrip1.npz; rep w=0 >365d hit 0.0057
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0168       0.0079
+90-180d      0.0115       0.0052
+180-365d     0.0083       0.0037
+>365d        0.0055       0.0026
+short        0.0895       0.0642
+
+Model saved to: ck/toys_games_gru_bbtext.pt

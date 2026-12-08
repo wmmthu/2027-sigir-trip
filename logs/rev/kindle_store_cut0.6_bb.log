@@ -1,0 +1,139 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.6=1445904000; train 1943313->1165429 (<T), test 139813->103796 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=51,898, report on test=51,898
+  Train: 1,165,429
+  Test: 51,898
+  Vocab: 98,824
+  Steps/Epoch: 9,104
+
+[2] Creating model...
+  Trainable parameters: 13,052,800
+
+[3] Training for 25 epochs (Warmup steps: 5000)...
+    Step 1000/9104 | Loss: 11.1044 | LR: 2.00e-04
+    Step 2000/9104 | Loss: 10.8820 | LR: 4.00e-04
+    Step 3000/9104 | Loss: 10.6763 | LR: 6.00e-04
+    Step 4000/9104 | Loss: 10.4970 | LR: 8.00e-04
+    Step 5000/9104 | Loss: 10.3336 | LR: 1.00e-03
+    Step 6000/9104 | Loss: 10.1828 | LR: 9.96e-04
+    Step 7000/9104 | Loss: 10.0435 | LR: 9.91e-04
+    Step 8000/9104 | Loss: 9.9165 | LR: 9.87e-04
+    Step 9000/9104 | Loss: 9.8017 | LR: 9.82e-04
+  Epoch  1/25 | Loss: 9.7916 | Avg Hit@10: 0.0087
+    PERBUCKET ep1 >365d=0.0090 180-365d=0.0087 90-180d=0.0079 30-90d=0.0095 short=0.0227
+    VALSEL ep1 val_avg=0.0087 test>365d=0.0108
+    Step 1000/9104 | Loss: 8.5434 | LR: 9.77e-04
+    Step 2000/9104 | Loss: 8.5390 | LR: 9.73e-04
+    Step 3000/9104 | Loss: 8.5254 | LR: 9.68e-04
+    Step 4000/9104 | Loss: 8.5095 | LR: 9.64e-04
+    Step 5000/9104 | Loss: 8.4909 | LR: 9.59e-04
+    Step 6000/9104 | Loss: 8.4704 | LR: 9.55e-04
+    Step 7000/9104 | Loss: 8.4499 | LR: 9.50e-04
+    Step 8000/9104 | Loss: 8.4289 | LR: 9.46e-04
+    Step 9000/9104 | Loss: 8.4090 | LR: 9.41e-04
+  Epoch  2/25 | Loss: 8.4077 | Avg Hit@10: 0.0107
+    PERBUCKET ep2 >365d=0.0098 180-365d=0.0123 90-180d=0.0095 30-90d=0.0113 short=0.0396
+    VALSEL ep2 val_avg=0.0107 test>365d=0.0103
+    Step 1000/9104 | Loss: 7.8286 | LR: 9.36e-04
+    Step 2000/9104 | Loss: 7.8600 | LR: 9.32e-04
+    Step 3000/9104 | Loss: 7.8875 | LR: 9.27e-04
+    Step 4000/9104 | Loss: 7.9020 | LR: 9.23e-04
+    Step 5000/9104 | Loss: 7.9139 | LR: 9.18e-04
+    Step 6000/9104 | Loss: 7.9183 | LR: 9.14e-04
+    Step 7000/9104 | Loss: 7.9206 | LR: 9.09e-04
+    Step 8000/9104 | Loss: 7.9216 | LR: 9.05e-04
+    Step 9000/9104 | Loss: 7.9220 | LR: 9.00e-04
+  Epoch  3/25 | Loss: 7.9227 | Avg Hit@10: 0.0125
+    PERBUCKET ep3 >365d=0.0127 180-365d=0.0127 90-180d=0.0093 30-90d=0.0153 short=0.0504
+    VALSEL ep3 val_avg=0.0125 test>365d=0.0104
+    Step 1000/9104 | Loss: 7.4090 | LR: 8.95e-04
+    Step 2000/9104 | Loss: 7.4701 | LR: 8.91e-04
+    Step 3000/9104 | Loss: 7.5143 | LR: 8.86e-04
+    Step 4000/9104 | Loss: 7.5420 | LR: 8.82e-04
+    Step 5000/9104 | Loss: 7.5626 | LR: 8.77e-04
+    Step 6000/9104 | Loss: 7.5798 | LR: 8.73e-04
+    Step 7000/9104 | Loss: 7.5944 | LR: 8.68e-04
+    Step 8000/9104 | Loss: 7.6051 | LR: 8.64e-04
+    Step 9000/9104 | Loss: 7.6147 | LR: 8.59e-04
+  Epoch  4/25 | Loss: 7.6163 | Avg Hit@10: 0.0130
+    PERBUCKET ep4 >365d=0.0136 180-365d=0.0114 90-180d=0.0098 30-90d=0.0174 short=0.0566
+    VALSEL ep4 val_avg=0.0130 test>365d=0.0123
+    Step 1000/9104 | Loss: 7.1461 | LR: 8.54e-04
+    Step 2000/9104 | Loss: 7.2059 | LR: 8.50e-04
+    Step 3000/9104 | Loss: 7.2500 | LR: 8.45e-04
+    Step 4000/9104 | Loss: 7.2813 | LR: 8.41e-04
+    Step 5000/9104 | Loss: 7.3107 | LR: 8.36e-04
+    Step 6000/9104 | Loss: 7.3365 | LR: 8.32e-04
+    Step 7000/9104 | Loss: 7.3543 | LR: 8.27e-04
+    Step 8000/9104 | Loss: 7.3712 | LR: 8.23e-04
+    Step 9000/9104 | Loss: 7.3867 | LR: 8.18e-04
+  Epoch  5/25 | Loss: 7.3886 | Avg Hit@10: 0.0120
+    PERBUCKET ep5 >365d=0.0115 180-365d=0.0096 90-180d=0.0113 30-90d=0.0155 short=0.0624
+    Step 1000/9104 | Loss: 6.9319 | LR: 8.13e-04
+    Step 2000/9104 | Loss: 6.9896 | LR: 8.09e-04
+    Step 3000/9104 | Loss: 7.0411 | LR: 8.04e-04
+    Step 4000/9104 | Loss: 7.0780 | LR: 8.00e-04
+    Step 5000/9104 | Loss: 7.1099 | LR: 7.95e-04
+    Step 6000/9104 | Loss: 7.1373 | LR: 7.91e-04
+    Step 7000/9104 | Loss: 7.1632 | LR: 7.87e-04
+    Step 8000/9104 | Loss: 7.1842 | LR: 7.82e-04
+    Step 9000/9104 | Loss: 7.2022 | LR: 7.78e-04
+  Epoch  6/25 | Loss: 7.2053 | Avg Hit@10: 0.0124
+    PERBUCKET ep6 >365d=0.0131 180-365d=0.0115 90-180d=0.0100 30-90d=0.0150 short=0.0659
+    Step 1000/9104 | Loss: 6.7472 | LR: 7.73e-04
+    Step 2000/9104 | Loss: 6.8208 | LR: 7.68e-04
+    Step 3000/9104 | Loss: 6.8719 | LR: 7.64e-04
+    Step 4000/9104 | Loss: 6.9138 | LR: 7.59e-04
+    Step 5000/9104 | Loss: 6.9509 | LR: 7.55e-04
+    Step 6000/9104 | Loss: 6.9795 | LR: 7.50e-04
+    Step 7000/9104 | Loss: 7.0062 | LR: 7.46e-04
+    Step 8000/9104 | Loss: 7.0301 | LR: 7.41e-04
+    Step 9000/9104 | Loss: 7.0499 | LR: 7.37e-04
+  Epoch  7/25 | Loss: 7.0527 | Avg Hit@10: 0.0121
+    PERBUCKET ep7 >365d=0.0120 180-365d=0.0112 90-180d=0.0107 30-90d=0.0147 short=0.0661
+    Step 1000/9104 | Loss: 6.6037 | LR: 7.32e-04
+    Step 2000/9104 | Loss: 6.6664 | LR: 7.27e-04
+    Step 3000/9104 | Loss: 6.7227 | LR: 7.23e-04
+    Step 4000/9104 | Loss: 6.7686 | LR: 7.18e-04
+    Step 5000/9104 | Loss: 6.8054 | LR: 7.14e-04
+    Step 6000/9104 | Loss: 6.8378 | LR: 7.09e-04
+    Step 7000/9104 | Loss: 6.8674 | LR: 7.05e-04
+    Step 8000/9104 | Loss: 6.8931 | LR: 7.00e-04
+    Step 9000/9104 | Loss: 6.9158 | LR: 6.96e-04
+  Epoch  8/25 | Loss: 6.9186 | Avg Hit@10: 0.0112
+    PERBUCKET ep8 >365d=0.0112 180-365d=0.0106 90-180d=0.0095 30-90d=0.0134 short=0.0670
+    Step 1000/9104 | Loss: 6.4737 | LR: 6.91e-04
+    Step 2000/9104 | Loss: 6.5363 | LR: 6.86e-04
+    Step 3000/9104 | Loss: 6.5952 | LR: 6.82e-04
+    Step 4000/9104 | Loss: 6.6431 | LR: 6.77e-04
+    Step 5000/9104 | Loss: 6.6801 | LR: 6.73e-04
+    Step 6000/9104 | Loss: 6.7139 | LR: 6.68e-04
+    Step 7000/9104 | Loss: 6.7447 | LR: 6.64e-04
+    Step 8000/9104 | Loss: 6.7710 | LR: 6.59e-04
+    Step 9000/9104 | Loss: 6.7939 | LR: 6.55e-04
+  Epoch  9/25 | Loss: 6.7967 | Avg Hit@10: 0.0111
+    PERBUCKET ep9 >365d=0.0113 180-365d=0.0111 90-180d=0.0097 30-90d=0.0125 short=0.0679
+  Early stopping at epoch 9
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0156       0.0088
+90-180d      0.0130       0.0065
+180-365d     0.0096       0.0050
+>365d        0.0123       0.0057
+short        0.0576       0.0381
+
+Model saved to: ck/kindle_store_cut0.6_bb.pt

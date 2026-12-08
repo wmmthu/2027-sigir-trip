@@ -1,0 +1,115 @@
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  Train: 387,125
+  Test: 55,220
+  Vocab: 17,408
+  Steps/Epoch: 3,024
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (17409, 384), cold items 12 (ID=0, text only), id_dropout=0.3
+  Trainable parameters: 2,680,704
+
+[3] Training for 25 epochs (Warmup steps: 3780)...
+    Step 1000/3024 | Loss: 9.0223 | LR: 2.65e-04
+    Step 2000/3024 | Loss: 8.6153 | LR: 5.29e-04
+    Step 3000/3024 | Loss: 8.3956 | LR: 7.94e-04
+  Epoch  1/25 | Loss: 8.3943 | Avg Hit@10: 0.0549
+    PERBUCKET ep1 >365d=0.0257 180-365d=0.0535 90-180d=0.0683 30-90d=0.0719 short=0.1320
+    Step 1000/3024 | Loss: 7.7765 | LR: 9.97e-04
+    Step 2000/3024 | Loss: 7.7600 | LR: 9.83e-04
+    Step 3000/3024 | Loss: 7.7324 | LR: 9.69e-04
+  Epoch  2/25 | Loss: 7.7336 | Avg Hit@10: 0.0567
+    PERBUCKET ep2 >365d=0.0259 180-365d=0.0561 90-180d=0.0692 30-90d=0.0758 short=0.1552
+    Step 1000/3024 | Loss: 7.4863 | LR: 9.54e-04
+    Step 2000/3024 | Loss: 7.4984 | LR: 9.41e-04
+    Step 3000/3024 | Loss: 7.5038 | LR: 9.27e-04
+  Epoch  3/25 | Loss: 7.5058 | Avg Hit@10: 0.0735
+    PERBUCKET ep3 >365d=0.0317 180-365d=0.0757 90-180d=0.0873 30-90d=0.0991 short=0.1792
+    Step 1000/3024 | Loss: 7.3409 | LR: 9.12e-04
+    Step 2000/3024 | Loss: 7.3547 | LR: 8.98e-04
+    Step 3000/3024 | Loss: 7.3632 | LR: 8.85e-04
+  Epoch  4/25 | Loss: 7.3655 | Avg Hit@10: 0.0720
+    PERBUCKET ep4 >365d=0.0287 180-365d=0.0721 90-180d=0.0894 30-90d=0.0977 short=0.1855
+    Step 1000/3024 | Loss: 7.2378 | LR: 8.70e-04
+    Step 2000/3024 | Loss: 7.2573 | LR: 8.56e-04
+    Step 3000/3024 | Loss: 7.2679 | LR: 8.42e-04
+  Epoch  5/25 | Loss: 7.2706 | Avg Hit@10: 0.0775
+    PERBUCKET ep5 >365d=0.0323 180-365d=0.0760 90-180d=0.0991 30-90d=0.1025 short=0.1971
+    Step 1000/3024 | Loss: 7.1412 | LR: 8.28e-04
+    Step 2000/3024 | Loss: 7.1688 | LR: 8.14e-04
+    Step 3000/3024 | Loss: 7.1826 | LR: 8.00e-04
+  Epoch  6/25 | Loss: 7.1861 | Avg Hit@10: 0.0798
+    PERBUCKET ep6 >365d=0.0305 180-365d=0.0771 90-180d=0.1014 30-90d=0.1100 short=0.2020
+    Step 1000/3024 | Loss: 7.0749 | LR: 7.86e-04
+    Step 2000/3024 | Loss: 7.0981 | LR: 7.72e-04
+    Step 3000/3024 | Loss: 7.1139 | LR: 7.58e-04
+  Epoch  7/25 | Loss: 7.1163 | Avg Hit@10: 0.0794
+    PERBUCKET ep7 >365d=0.0318 180-365d=0.0774 90-180d=0.0998 30-90d=0.1087 short=0.2059
+    Step 1000/3024 | Loss: 7.0044 | LR: 7.44e-04
+    Step 2000/3024 | Loss: 7.0314 | LR: 7.30e-04
+    Step 3000/3024 | Loss: 7.0525 | LR: 7.16e-04
+  Epoch  8/25 | Loss: 7.0554 | Avg Hit@10: 0.0822
+    PERBUCKET ep8 >365d=0.0326 180-365d=0.0765 90-180d=0.1065 30-90d=0.1133 short=0.2087
+    Step 1000/3024 | Loss: 6.9549 | LR: 7.02e-04
+    Step 2000/3024 | Loss: 6.9797 | LR: 6.88e-04
+    Step 3000/3024 | Loss: 6.9966 | LR: 6.74e-04
+  Epoch  9/25 | Loss: 6.9996 | Avg Hit@10: 0.0822
+    PERBUCKET ep9 >365d=0.0312 180-365d=0.0773 90-180d=0.1040 30-90d=0.1164 short=0.2056
+    Step 1000/3024 | Loss: 6.9037 | LR: 6.60e-04
+    Step 2000/3024 | Loss: 6.9302 | LR: 6.46e-04
+    Step 3000/3024 | Loss: 6.9499 | LR: 6.32e-04
+  Epoch 10/25 | Loss: 6.9530 | Avg Hit@10: 0.0794
+    PERBUCKET ep10 >365d=0.0295 180-365d=0.0735 90-180d=0.0993 30-90d=0.1152 short=0.2065
+    Step 1000/3024 | Loss: 6.8640 | LR: 6.18e-04
+    Step 2000/3024 | Loss: 6.8863 | LR: 6.04e-04
+    Step 3000/3024 | Loss: 6.9065 | LR: 5.90e-04
+  Epoch 11/25 | Loss: 6.9088 | Avg Hit@10: 0.0841
+    PERBUCKET ep11 >365d=0.0320 180-365d=0.0795 90-180d=0.1051 30-90d=0.1200 short=0.2094
+    Step 1000/3024 | Loss: 6.8164 | LR: 5.75e-04
+    Step 2000/3024 | Loss: 6.8423 | LR: 5.61e-04
+    Step 3000/3024 | Loss: 6.8612 | LR: 5.48e-04
+  Epoch 12/25 | Loss: 6.8642 | Avg Hit@10: 0.0825
+    PERBUCKET ep12 >365d=0.0326 180-365d=0.0785 90-180d=0.1067 30-90d=0.1121 short=0.2106
+    Step 1000/3024 | Loss: 6.7768 | LR: 5.33e-04
+    Step 2000/3024 | Loss: 6.8084 | LR: 5.19e-04
+    Step 3000/3024 | Loss: 6.8243 | LR: 5.05e-04
+  Epoch 13/25 | Loss: 6.8274 | Avg Hit@10: 0.0805
+    PERBUCKET ep13 >365d=0.0297 180-365d=0.0767 90-180d=0.1012 30-90d=0.1144 short=0.2109
+    Step 1000/3024 | Loss: 6.7413 | LR: 4.91e-04
+    Step 2000/3024 | Loss: 6.7686 | LR: 4.77e-04
+    Step 3000/3024 | Loss: 6.7838 | LR: 4.63e-04
+  Epoch 14/25 | Loss: 6.7863 | Avg Hit@10: 0.0837
+    PERBUCKET ep14 >365d=0.0301 180-365d=0.0770 90-180d=0.1087 30-90d=0.1191 short=0.2135
+    Step 1000/3024 | Loss: 6.7105 | LR: 4.49e-04
+    Step 2000/3024 | Loss: 6.7320 | LR: 4.35e-04
+    Step 3000/3024 | Loss: 6.7513 | LR: 4.21e-04
+  Epoch 15/25 | Loss: 6.7541 | Avg Hit@10: 0.0804
+    PERBUCKET ep15 >365d=0.0309 180-365d=0.0734 90-180d=0.1020 30-90d=0.1152 short=0.2140
+    Step 1000/3024 | Loss: 6.6708 | LR: 4.07e-04
+    Step 2000/3024 | Loss: 6.6983 | LR: 3.93e-04
+    Step 3000/3024 | Loss: 6.7171 | LR: 3.79e-04
+  Epoch 16/25 | Loss: 6.7201 | Avg Hit@10: 0.0826
+    PERBUCKET ep16 >365d=0.0293 180-365d=0.0773 90-180d=0.1057 30-90d=0.1183 short=0.2116
+  Early stopping at epoch 16
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.1200       0.0587
+90-180d      0.1051       0.0497
+180-365d     0.0795       0.0369
+>365d        0.0320       0.0146
+short        0.2094       0.1407
+
+Model saved to: ck/video_games_std_bbtext.pt

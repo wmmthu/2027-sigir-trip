@@ -1,0 +1,83 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1471219200; train 1412548->988333 (<T), test 208148->124475 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/root/DeltaGate/train.py:247: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+  Train: 988,333
+  Test: 124,475
+  Vocab: 78,772
+  Steps/Epoch: 7,721
+
+[2] Creating model...
+[PRIOR] popularity prior top-200 frozen, ||=11.314
+  Trainable parameters: 66,176
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+    Step 1000/7721 | Loss: 8.7494 | LR: 2.00e-04
+    Step 2000/7721 | Loss: 8.2248 | LR: 4.00e-04
+    Step 3000/7721 | Loss: 8.0534 | LR: 6.00e-04
+    Step 4000/7721 | Loss: 7.9638 | LR: 8.00e-04
+    Step 5000/7721 | Loss: 7.9084 | LR: 1.00e-03
+    Step 6000/7721 | Loss: 7.8724 | LR: 9.91e-04
+    Step 7000/7721 | Loss: 7.8439 | LR: 9.82e-04
+  Epoch  1/15 | Loss: 7.8286 | Avg Hit@10: 0.0076
+    PERBUCKET ep1 >365d=0.0050 180-365d=0.0070 90-180d=0.0078 30-90d=0.0106 short=0.0715
+    Step 1000/7721 | Loss: 7.6598 | LR: 9.66e-04
+    Step 2000/7721 | Loss: 7.6611 | LR: 9.57e-04
+    Step 3000/7721 | Loss: 7.6669 | LR: 9.48e-04
+    Step 4000/7721 | Loss: 7.6680 | LR: 9.39e-04
+    Step 5000/7721 | Loss: 7.6676 | LR: 9.30e-04
+    Step 6000/7721 | Loss: 7.6681 | LR: 9.21e-04
+    Step 7000/7721 | Loss: 7.6670 | LR: 9.12e-04
+  Epoch  2/15 | Loss: 7.6687 | Avg Hit@10: 0.0073
+    PERBUCKET ep2 >365d=0.0052 180-365d=0.0063 90-180d=0.0076 30-90d=0.0100 short=0.0715
+    Step 1000/7721 | Loss: 7.6513 | LR: 8.97e-04
+    Step 2000/7721 | Loss: 7.6492 | LR: 8.88e-04
+    Step 3000/7721 | Loss: 7.6504 | LR: 8.79e-04
+    Step 4000/7721 | Loss: 7.6557 | LR: 8.70e-04
+    Step 5000/7721 | Loss: 7.6581 | LR: 8.61e-04
+    Step 6000/7721 | Loss: 7.6619 | LR: 8.52e-04
+    Step 7000/7721 | Loss: 7.6631 | LR: 8.43e-04
+  Epoch  3/15 | Loss: 7.6649 | Avg Hit@10: 0.0076
+    PERBUCKET ep3 >365d=0.0053 180-365d=0.0072 90-180d=0.0073 30-90d=0.0105 short=0.0714
+    Step 1000/7721 | Loss: 7.6486 | LR: 8.27e-04
+    Step 2000/7721 | Loss: 7.6513 | LR: 8.18e-04
+    Step 3000/7721 | Loss: 7.6595 | LR: 8.09e-04
+    Step 4000/7721 | Loss: 7.6582 | LR: 8.00e-04
+    Step 5000/7721 | Loss: 7.6587 | LR: 7.91e-04
+    Step 6000/7721 | Loss: 7.6618 | LR: 7.82e-04
+    Step 7000/7721 | Loss: 7.6589 | LR: 7.73e-04
+  Epoch  4/15 | Loss: 7.6602 | Avg Hit@10: 0.0073
+    PERBUCKET ep4 >365d=0.0051 180-365d=0.0066 90-180d=0.0077 30-90d=0.0100 short=0.0714
+    Step 1000/7721 | Loss: 7.6525 | LR: 7.57e-04
+    Step 2000/7721 | Loss: 7.6540 | LR: 7.48e-04
+    Step 3000/7721 | Loss: 7.6532 | LR: 7.39e-04
+    Step 4000/7721 | Loss: 7.6549 | LR: 7.30e-04
+    Step 5000/7721 | Loss: 7.6548 | LR: 7.21e-04
+    Step 6000/7721 | Loss: 7.6570 | LR: 7.12e-04
+    Step 7000/7721 | Loss: 7.6565 | LR: 7.03e-04
+  Epoch  5/15 | Loss: 7.6585 | Avg Hit@10: 0.0076
+    PERBUCKET ep5 >365d=0.0050 180-365d=0.0070 90-180d=0.0073 30-90d=0.0111 short=0.0713
+  Early stopping at epoch 5
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0106       0.0053
+90-180d      0.0078       0.0040
+180-365d     0.0070       0.0033
+>365d        0.0050       0.0024
+short        0.0715       0.0555
+
+Model saved to: ck/toys_games_tc_pop.pt

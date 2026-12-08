@@ -1,0 +1,4 @@
+[02:09] kindle_store train dn
+[06:02] kindle_store eval dn1
+[06:04] kindle_store eval dncal1
+[06:10] kindle_store X DONE: dntrain dn1 dncal1

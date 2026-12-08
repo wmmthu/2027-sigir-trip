@@ -1,0 +1,5 @@
+[10:25] electronics train vs_bbtext
+[15:28] electronics eval trip1
+[16:29] electronics eval nocalib1
+[16:37] electronics eval static1
+[16:51] electronics W DONE: texttrain trip1 nocalib1 static1

@@ -1,0 +1,8 @@
+[02:52] sports_outdoors eval reg_trip1
+[03:20] sports_outdoors eval knn1
+[03:24] sports_outdoors eval textcal1
+[03:52] sports_outdoors eval unical1
+[04:26] sports_outdoors eval rawz1
+[04:54] sports_outdoors eval logn1
+[05:21] sports_outdoors eval tripdec1
+[06:07] sports_outdoors X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

@@ -1,0 +1,123 @@
+{
+ "video_games": {
+  "T": 1440374400.0,
+  "n_after": 31188,
+  "n_val": 15594,
+  "n_rep": 15594,
+  "sha_val": "8335398f5935cb4174d6bed011e90d846003ce61ed01e4b6a3704e5feca0cdd9",
+  "sha_rep": "eeba2d98b6b44e9edd2e62a909dcafa617340eb02dc1b5b8458df0852b4fd0f8",
+  "future_items_median": 0.004365808823529438,
+  "future_items_mean": 0.019216946431369796,
+  "vocab": 17408
+ },
+ "cds_vinyl": {
+  "T": 1414454400.0,
+  "n_after": 63953,
+  "n_val": 31977,
+  "n_rep": 31976,
+  "sha_val": "2b36910f1bc40f7fc30f16d71001f06b917d625b2354e01d85599d2a11571d3b",
+  "sha_rep": "4c02c53f8e808f5b0b7929906eec60928869496709eb349ac0ca30cd1c8210bf",
+  "future_items_median": 0.0006918725326604536,
+  "future_items_mean": 0.010063073427509648,
+  "vocab": 73713
+ },
+ "movies_tv": {
+  "T": 1446336000.0,
+  "n_after": 190172,
+  "n_val": 95086,
+  "n_rep": 95086,
+  "sha_val": "f076da4bf97ca90f6fcb1163386529965f9cd9a5c923e51e701bc87fab600100",
+  "sha_rep": "880434b8689aba8c8da6650bfc9c5283575a4103865f53e718c7be82a776ce28",
+  "future_items_median": 0.0018446198587452889,
+  "future_items_mean": 0.00671263158268957,
+  "vocab": 60175
+ },
+ "kindle_store": {
+  "T": 1456099200.0,
+  "n_after": 93553,
+  "n_val": 46777,
+  "n_rep": 46776,
+  "sha_val": "c8ee4b36e46645cafab0fb23c52d3dc96ed6cdecf4799b361afef545f6e7f41b",
+  "sha_rep": "c23e7b4e4cb33cd8664cf91cd46cb7fe287dbd367a0055ec6e32ddc1e684b2a8",
+  "future_items_median": 0.001123208937100273,
+  "future_items_mean": 0.00949364389799142,
+  "vocab": 98824
+ },
+ "grocery": {
+  "T": 1474934400.0,
+  "n_after": 81857,
+  "n_val": 40929,
+  "n_rep": 40928,
+  "sha_val": "78666a2d44b1878064ed5559e48502fc7d25b56c450c9577b16a1f36ea37b960",
+  "sha_rep": "83a7a507a5ad52f0c281bb09099a7b185825a6158e9117ef34495a7c3025dbd7",
+  "future_items_median": 0.0011374636979670782,
+  "future_items_mean": 0.006431061907048599,
+  "vocab": 41320
+ },
+ "toys_games": {
+  "T": 1471219200.0,
+  "n_after": 124475,
+  "n_val": 62238,
+  "n_rep": 62237,
+  "sha_val": "96077b149333834a368ea498df9ccf68c4841447bfcf1ced99562c88285c6392",
+  "sha_rep": "b6f4868880ec8c769667e1f0ac340631792df2c226ffa0ac187bed1e9c9fb525",
+  "future_items_median": 0.0010155892956887902,
+  "future_items_mean": 0.006095091083993163,
+  "vocab": 78772
+ },
+ "sports_outdoors": {
+  "T": 1474934400.0,
+  "n_after": 213598,
+  "n_val": 106799,
+  "n_rep": 106799,
+  "sha_val": "b44a2a205ca7c9eacc680e6c6fe52a76d3d7f8d124b109d09f7f7a30574e2f68",
+  "sha_rep": "acec826d6a22cb5432f78c2d6d29e66679d8e5e180aaa59fcb612ad6e5bac2f1",
+  "future_items_median": 0.0010411990027414664,
+  "future_items_mean": 0.005221265214871914,
+  "vocab": 104687
+ },
+ "office_products": {
+  "T": 1473638400.0,
+  "n_after": 64685,
+  "n_val": 32343,
+  "n_rep": 32342,
+  "sha_val": "09eec9334e06fdbfc97b5da3c99c5f9a90d3782ed4f782c043576e98087f4c83",
+  "sha_rep": "8648e2f04ef766847b8315b6a3d17777c5264d23216579bb00b7880b2bd0b882",
+  "future_items_median": 0.0017879492222421245,
+  "future_items_mean": 0.0065905305564066775,
+  "vocab": 27965
+ },
+ "pet_supplies": {
+  "T": 1478563200.0,
+  "n_after": 149625,
+  "n_val": 74813,
+  "n_rep": 74812,
+  "sha_val": "177c2118d59d9f776e516223910b6fb6c2b8527b810fbbbe4d52628fb68ed822",
+  "sha_rep": "40274c0da25275a70497b8a511b386af210d867ded72e4d26941558977d0a5ab",
+  "future_items_median": 0.0008464414192000946,
+  "future_items_mean": 0.003841074813829363,
+  "vocab": 42531
+ },
+ "cell_phones": {
+  "T": 1462665600.0,
+  "n_after": 105797,
+  "n_val": 52899,
+  "n_rep": 52898,
+  "sha_val": "f3c59496098f4deab54b86c6ae2d166db5a8e18f34b26cf4bf504657a0abd4c4",
+  "sha_rep": "24a91c0224dc62fe026133386b0e163468186eda68df498b5eabb4b7414b1885",
+  "future_items_median": 0.002262067820528735,
+  "future_items_mean": 0.008719710154698211,
+  "vocab": 48186
+ },
+ "electronics": {
+  "T": 1463011200.0,
+  "n_after": 502926,
+  "n_val": 251463,
+  "n_rep": 251463,
+  "sha_val": "a7079654990d0aabffae9cb469c1a7271d22bbda1bab921c180f7c9de8909a66",
+  "sha_rep": "1fad8a30fd283c77b4e2565b63a3ec91c91b0f2f8a2c92eeba4cfb3bba7e5536",
+  "future_items_median": 0.0014557768725164122,
+  "future_items_mean": 0.008917202621593776,
+  "vocab": 160052
+ }
+}

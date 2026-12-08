@@ -1,0 +1,5 @@
+[02:50] cell_phones train vs_bbtext
+[03:14] cell_phones eval trip1
+[03:19] cell_phones eval nocalib1
+[03:20] cell_phones eval static1
+[03:21] cell_phones W DONE: texttrain trip1 nocalib1 static1

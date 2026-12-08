@@ -1,0 +1,126 @@
+{
+ "VG": {
+  "n": 3566,
+  "hits": {
+   "bb": 33,
+   "dgzero": 39,
+   "globalpop": 0,
+   "windowpop": 206,
+   "idpop": 204,
+   "nopop": 86,
+   "trip": 247
+  }
+ },
+ "CDs": {
+  "n": 7151,
+  "hits": {
+   "bb": 56,
+   "dgzero": 56,
+   "globalpop": 11,
+   "windowpop": 192,
+   "idpop": 190,
+   "nopop": 150,
+   "trip": 292
+  }
+ },
+ "Movies": {
+  "n": 16945,
+  "hits": {
+   "bb": 193,
+   "dgzero": 194,
+   "globalpop": 30,
+   "windowpop": 660,
+   "idpop": 629,
+   "nopop": 241,
+   "trip": 717
+  }
+ },
+ "Kindle": {
+  "n": 8861,
+  "hits": {
+   "bb": 137,
+   "dgzero": 149,
+   "globalpop": 53,
+   "windowpop": 75,
+   "idpop": 229,
+   "nopop": 150,
+   "trip": 230
+  }
+ },
+ "Grocery": {
+  "n": 7977,
+  "hits": {
+   "bb": 129,
+   "dgzero": 129,
+   "globalpop": 5,
+   "windowpop": 30,
+   "idpop": 129,
+   "nopop": 153,
+   "trip": 165
+  }
+ },
+ "Toys": {
+  "n": 11770,
+  "hits": {
+   "bb": 48,
+   "dgzero": 48,
+   "globalpop": 4,
+   "windowpop": 48,
+   "idpop": 79,
+   "nopop": 73,
+   "trip": 96
+  }
+ },
+ "Sports": {
+  "n": 21300,
+  "hits": {
+   "bb": 181,
+   "dgzero": 185,
+   "globalpop": 8,
+   "windowpop": 50,
+   "idpop": 238,
+   "nopop": 161,
+   "trip": 233
+  }
+ },
+ "Office Products": {
+  "n": 6759,
+  "hits": {
+   "trip": 150,
+   "nopop": 132,
+   "idpop": 129,
+   "bb": 114,
+   "windowpop": 34
+  }
+ },
+ "Pet Supplies": {
+  "n": 13760,
+  "hits": {
+   "trip": 335,
+   "nopop": 258,
+   "idpop": 304,
+   "bb": 236,
+   "windowpop": 114
+  }
+ },
+ "Cell Phones": {
+  "n": 12563,
+  "hits": {
+   "trip": 387,
+   "nopop": 178,
+   "idpop": 324,
+   "bb": 171,
+   "windowpop": 227
+  }
+ },
+ "Electronics": {
+  "n": 61338,
+  "hits": {
+   "trip": 764,
+   "nopop": 425,
+   "idpop": 720,
+   "bb": 397,
+   "windowpop": 654
+  }
+ }
+}

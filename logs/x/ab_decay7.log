@@ -1,0 +1,8 @@
+video_games val >365d hit by h: {7: np.float64(0.0791), 14: np.float64(0.0738), 30: np.float64(0.0711), 60: np.float64(0.0575), 90: np.float64(0.0511), 180: np.float64(0.0322), 365: np.float64(0.0222)}
+cds_vinyl val >365d hit by h: {7: np.float64(0.0309), 14: np.float64(0.0257), 30: np.float64(0.0244), 60: np.float64(0.0219), 90: np.float64(0.0183), 180: np.float64(0.0133), 365: np.float64(0.009)}
+movies_tv val >365d hit by h: {7: np.float64(0.0511), 14: np.float64(0.0458), 30: np.float64(0.0386), 60: np.float64(0.0308), 90: np.float64(0.0239), 180: np.float64(0.0159), 365: np.float64(0.0082)}
+kindle_store val >365d hit by h: {7: np.float64(0.012), 14: np.float64(0.0135), 30: np.float64(0.0136), 60: np.float64(0.0132), 90: np.float64(0.0137), 180: np.float64(0.013), 365: np.float64(0.0116)}
+grocery val >365d hit by h: {7: np.float64(0.0051), 14: np.float64(0.004), 30: np.float64(0.0021), 60: np.float64(0.001), 90: np.float64(0.0009), 180: np.float64(0.0003), 365: np.float64(0.0)}
+toys_games val >365d hit by h: {7: np.float64(0.0043), 14: np.float64(0.004), 30: np.float64(0.0038), 60: np.float64(0.003), 90: np.float64(0.003), 180: np.float64(0.0028), 365: np.float64(0.0019)}
+sports_outdoors val >365d hit by h: {7: np.float64(0.0033), 14: np.float64(0.0031), 30: np.float64(0.0022), 60: np.float64(0.002), 90: np.float64(0.0017), 180: np.float64(0.0011), 365: np.float64(0.0005)}
+done 01:18

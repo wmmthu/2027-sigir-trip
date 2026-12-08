@@ -1,0 +1,12 @@
+checked numbers and marks that match: 2343  (another 901 intervals, marks and p-values are checked with --ci)
+mismatches: 0
+selection rule re-applied to the packaged grids, mismatching exports: 0
+missing arrays / tables: 0
+declared unchecked (printed numbers this script does not recompute, and where they come from):
+  tab:data column 1: data statistics from the training logs (logs/)
+  tab:data column 2: data statistics from the training logs (logs/)
+  tab:data column 5: data statistics from the training logs (logs/)
+  tab:data column 6: data statistics from the training logs (logs/)
+  tab:data column 7: data statistics from the training logs (logs/)
+  numbers in the running text, captions and Figure 2: not covered (see results/*SUMMARY*.md), except three statements checked here:
+    the joint Holm over 14 in the caption of tab:main (--ci), DecayPop7 vs WindowPop after Holm and TRIP above DecayPop7 on all seven (text)

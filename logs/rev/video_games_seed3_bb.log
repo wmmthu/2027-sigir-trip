@@ -1,0 +1,71 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1440374400; train 387125->270958 (<T), test 55220->31188 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=15,594, report on test=15,594
+  Train: 270,958
+  Test: 15,594
+  Vocab: 17,408
+  Steps/Epoch: 2,116
+
+[2] Creating model...
+  Trainable parameters: 2,631,552
+
+[3] Training for 25 epochs (Warmup steps: 2645)...
+    Step 1000/2116 | Loss: 9.1642 | LR: 3.78e-04
+    Step 2000/2116 | Loss: 8.8058 | LR: 7.56e-04
+  Epoch  1/25 | Loss: 8.7723 | Avg Hit@10: 0.0073
+    PERBUCKET ep1 >365d=0.0058 180-365d=0.0073 90-180d=0.0069 30-90d=0.0092 short=0.0263
+    VALSEL ep1 val_avg=0.0073 test>365d=0.0064
+    Step 1000/2116 | Loss: 7.8134 | LR: 9.91e-04
+    Step 2000/2116 | Loss: 7.6654 | LR: 9.71e-04
+  Epoch  2/25 | Loss: 7.6534 | Avg Hit@10: 0.0143
+    PERBUCKET ep2 >365d=0.0108 180-365d=0.0157 90-180d=0.0158 30-90d=0.0149 short=0.0514
+    VALSEL ep2 val_avg=0.0143 test>365d=0.0081
+    Step 1000/2116 | Loss: 7.1359 | LR: 9.48e-04
+    Step 2000/2116 | Loss: 7.1244 | LR: 9.29e-04
+  Epoch  3/25 | Loss: 7.1247 | Avg Hit@10: 0.0149
+    PERBUCKET ep3 >365d=0.0108 180-365d=0.0166 90-180d=0.0158 30-90d=0.0163 short=0.0569
+    VALSEL ep3 val_avg=0.0149 test>365d=0.0098
+    Step 1000/2116 | Loss: 6.8196 | LR: 9.06e-04
+    Step 2000/2116 | Loss: 6.8514 | LR: 8.86e-04
+  Epoch  4/25 | Loss: 6.8568 | Avg Hit@10: 0.0141
+    PERBUCKET ep4 >365d=0.0097 180-365d=0.0166 90-180d=0.0158 30-90d=0.0142 short=0.0652
+    Step 1000/2116 | Loss: 6.6133 | LR: 8.64e-04
+    Step 2000/2116 | Loss: 6.6569 | LR: 8.44e-04
+  Epoch  5/25 | Loss: 6.6650 | Avg Hit@10: 0.0144
+    PERBUCKET ep5 >365d=0.0105 180-365d=0.0142 90-180d=0.0158 30-90d=0.0170 short=0.0685
+    Step 1000/2116 | Loss: 6.4503 | LR: 8.22e-04
+    Step 2000/2116 | Loss: 6.5038 | LR: 8.02e-04
+  Epoch  6/25 | Loss: 6.5120 | Avg Hit@10: 0.0140
+    PERBUCKET ep6 >365d=0.0108 180-365d=0.0157 90-180d=0.0144 30-90d=0.0149 short=0.0676
+    Step 1000/2116 | Loss: 6.3035 | LR: 7.80e-04
+    Step 2000/2116 | Loss: 6.3727 | LR: 7.60e-04
+  Epoch  7/25 | Loss: 6.3812 | Avg Hit@10: 0.0131
+    PERBUCKET ep7 >365d=0.0108 180-365d=0.0122 90-180d=0.0165 30-90d=0.0128 short=0.0689
+    Step 1000/2116 | Loss: 6.1870 | LR: 7.38e-04
+    Step 2000/2116 | Loss: 6.2531 | LR: 7.18e-04
+  Epoch  8/25 | Loss: 6.2627 | Avg Hit@10: 0.0135
+    PERBUCKET ep8 >365d=0.0083 180-365d=0.0142 90-180d=0.0165 30-90d=0.0149 short=0.0663
+  Early stopping at epoch 8
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0160       0.0072
+90-180d      0.0151       0.0082
+180-365d     0.0111       0.0057
+>365d        0.0098       0.0046
+short        0.0563       0.0410
+
+Model saved to: ck/video_games_seed3_bb.pt

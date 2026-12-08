@@ -1,0 +1,8 @@
+[02:35] toys_games eval reg_trip1
+[02:49] toys_games eval knn1
+[02:51] toys_games eval textcal1
+[03:05] toys_games eval unical1
+[03:22] toys_games eval rawz1
+[03:36] toys_games eval logn1
+[03:49] toys_games eval tripdec1
+[04:12] toys_games X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

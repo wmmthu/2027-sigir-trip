@@ -1,0 +1,8 @@
+[02:30] cds_vinyl eval reg_trip1
+[02:37] cds_vinyl eval knn1
+[02:39] cds_vinyl eval textcal1
+[02:46] cds_vinyl eval unical1
+[02:55] cds_vinyl eval rawz1
+[03:03] cds_vinyl eval logn1
+[03:10] cds_vinyl eval tripdec1
+[03:22] cds_vinyl X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

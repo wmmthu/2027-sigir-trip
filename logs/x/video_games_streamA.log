@@ -1,0 +1,4 @@
+[02:06] video_games train dn
+[02:22] video_games eval dn1
+[02:23] video_games eval dncal1
+[02:23] video_games X DONE: dntrain dn1 dncal1

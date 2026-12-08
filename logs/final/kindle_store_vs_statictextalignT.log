@@ -1,0 +1,141 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_kindle_store_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1456099200; train 1943313->1360120 (<T), test 139813->93553 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=46,777, report on test=46,776
+  Train: 1,360,120
+  Test: 46,776
+  Vocab: 98,824
+  Steps/Epoch: 10,625
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (98825, 384), cold items 11088 (ID=0, text only), id_dropout=0.3
+/root/DeltaGate/train.py:249: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+[PRIOR] popularity prior top-200 frozen, ||=11.314
+  Trainable parameters: 66,176
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+[NORM] mean item-vector norm: warm 2.972 / cold(text-only) 3.924
+[NORM] cold_norm_align ON: cold vectors rescaled to warm mean norm (prior pooling included)
+    Step 1000/10625 | Loss: 9.3340 | LR: 2.00e-04
+    Step 2000/10625 | Loss: 7.7947 | LR: 4.00e-04
+    Step 3000/10625 | Loss: 7.2681 | LR: 6.00e-04
+    Step 4000/10625 | Loss: 7.0068 | LR: 8.00e-04
+    Step 5000/10625 | Loss: 6.8508 | LR: 1.00e-03
+    Step 6000/10625 | Loss: 6.7465 | LR: 9.94e-04
+    Step 7000/10625 | Loss: 6.6712 | LR: 9.87e-04
+    Step 8000/10625 | Loss: 6.6139 | LR: 9.81e-04
+    Step 9000/10625 | Loss: 6.5694 | LR: 9.74e-04
+    Step 10000/10625 | Loss: 6.5343 | LR: 9.68e-04
+  Epoch  1/15 | Loss: 6.5160 | Avg Hit@10: 0.0219
+    PERBUCKET ep1 >365d=0.0162 180-365d=0.0219 90-180d=0.0216 30-90d=0.0281 short=0.1008
+    VALSEL ep1 val_avg=0.0219 test>365d=0.0177
+    Step 1000/10625 | Loss: 6.2079 | LR: 9.57e-04
+    Step 2000/10625 | Loss: 6.2090 | LR: 9.51e-04
+    Step 3000/10625 | Loss: 6.2115 | LR: 9.44e-04
+    Step 4000/10625 | Loss: 6.2105 | LR: 9.38e-04
+    Step 5000/10625 | Loss: 6.2093 | LR: 9.31e-04
+    Step 6000/10625 | Loss: 6.2077 | LR: 9.25e-04
+    Step 7000/10625 | Loss: 6.2060 | LR: 9.18e-04
+    Step 8000/10625 | Loss: 6.2059 | LR: 9.12e-04
+    Step 9000/10625 | Loss: 6.2061 | LR: 9.05e-04
+    Step 10000/10625 | Loss: 6.2052 | LR: 8.99e-04
+  Epoch  2/15 | Loss: 6.2062 | Avg Hit@10: 0.0222
+    PERBUCKET ep2 >365d=0.0171 180-365d=0.0219 90-180d=0.0220 30-90d=0.0277 short=0.1010
+    VALSEL ep2 val_avg=0.0222 test>365d=0.0188
+    Step 1000/10625 | Loss: 6.1969 | LR: 8.88e-04
+    Step 2000/10625 | Loss: 6.2026 | LR: 8.82e-04
+    Step 3000/10625 | Loss: 6.2042 | LR: 8.75e-04
+    Step 4000/10625 | Loss: 6.2028 | LR: 8.69e-04
+    Step 5000/10625 | Loss: 6.2036 | LR: 8.62e-04
+    Step 6000/10625 | Loss: 6.2021 | LR: 8.56e-04
+    Step 7000/10625 | Loss: 6.2022 | LR: 8.49e-04
+    Step 8000/10625 | Loss: 6.2009 | LR: 8.43e-04
+    Step 9000/10625 | Loss: 6.2014 | LR: 8.36e-04
+    Step 10000/10625 | Loss: 6.2019 | LR: 8.30e-04
+  Epoch  3/15 | Loss: 6.2020 | Avg Hit@10: 0.0222
+    PERBUCKET ep3 >365d=0.0168 180-365d=0.0220 90-180d=0.0223 30-90d=0.0276 short=0.1005
+    Step 1000/10625 | Loss: 6.1929 | LR: 8.19e-04
+    Step 2000/10625 | Loss: 6.1962 | LR: 8.13e-04
+    Step 3000/10625 | Loss: 6.1943 | LR: 8.06e-04
+    Step 4000/10625 | Loss: 6.1964 | LR: 8.00e-04
+    Step 5000/10625 | Loss: 6.1982 | LR: 7.94e-04
+    Step 6000/10625 | Loss: 6.1973 | LR: 7.87e-04
+    Step 7000/10625 | Loss: 6.1985 | LR: 7.81e-04
+    Step 8000/10625 | Loss: 6.1979 | LR: 7.74e-04
+    Step 9000/10625 | Loss: 6.1981 | LR: 7.68e-04
+    Step 10000/10625 | Loss: 6.1983 | LR: 7.61e-04
+  Epoch  4/15 | Loss: 6.1993 | Avg Hit@10: 0.0224
+    PERBUCKET ep4 >365d=0.0183 180-365d=0.0220 90-180d=0.0215 30-90d=0.0276 short=0.1002
+    VALSEL ep4 val_avg=0.0224 test>365d=0.0194
+    Step 1000/10625 | Loss: 6.1917 | LR: 7.51e-04
+    Step 2000/10625 | Loss: 6.1956 | LR: 7.44e-04
+    Step 3000/10625 | Loss: 6.1935 | LR: 7.38e-04
+    Step 4000/10625 | Loss: 6.1975 | LR: 7.31e-04
+    Step 5000/10625 | Loss: 6.1961 | LR: 7.25e-04
+    Step 6000/10625 | Loss: 6.1962 | LR: 7.18e-04
+    Step 7000/10625 | Loss: 6.1972 | LR: 7.12e-04
+    Step 8000/10625 | Loss: 6.1978 | LR: 7.05e-04
+    Step 9000/10625 | Loss: 6.1964 | LR: 6.99e-04
+    Step 10000/10625 | Loss: 6.1968 | LR: 6.92e-04
+  Epoch  5/15 | Loss: 6.1979 | Avg Hit@10: 0.0222
+    PERBUCKET ep5 >365d=0.0178 180-365d=0.0220 90-180d=0.0220 30-90d=0.0270 short=0.0996
+    Step 1000/10625 | Loss: 6.1873 | LR: 6.82e-04
+    Step 2000/10625 | Loss: 6.1929 | LR: 6.75e-04
+    Step 3000/10625 | Loss: 6.1937 | LR: 6.69e-04
+    Step 4000/10625 | Loss: 6.1914 | LR: 6.62e-04
+    Step 5000/10625 | Loss: 6.1930 | LR: 6.56e-04
+    Step 6000/10625 | Loss: 6.1936 | LR: 6.49e-04
+    Step 7000/10625 | Loss: 6.1945 | LR: 6.43e-04
+    Step 8000/10625 | Loss: 6.1947 | LR: 6.36e-04
+    Step 9000/10625 | Loss: 6.1948 | LR: 6.30e-04
+    Step 10000/10625 | Loss: 6.1944 | LR: 6.23e-04
+  Epoch  6/15 | Loss: 6.1953 | Avg Hit@10: 0.0223
+    PERBUCKET ep6 >365d=0.0181 180-365d=0.0221 90-180d=0.0213 30-90d=0.0275 short=0.1006
+    Step 1000/10625 | Loss: 6.2018 | LR: 6.13e-04
+    Step 2000/10625 | Loss: 6.1940 | LR: 6.06e-04
+    Step 3000/10625 | Loss: 6.1919 | LR: 6.00e-04
+    Step 4000/10625 | Loss: 6.1906 | LR: 5.93e-04
+    Step 5000/10625 | Loss: 6.1902 | LR: 5.87e-04
+    Step 6000/10625 | Loss: 6.1904 | LR: 5.81e-04
+    Step 7000/10625 | Loss: 6.1912 | LR: 5.74e-04
+    Step 8000/10625 | Loss: 6.1916 | LR: 5.68e-04
+    Step 9000/10625 | Loss: 6.1932 | LR: 5.61e-04
+    Step 10000/10625 | Loss: 6.1939 | LR: 5.55e-04
+  Epoch  7/15 | Loss: 6.1944 | Avg Hit@10: 0.0221
+    PERBUCKET ep7 >365d=0.0179 180-365d=0.0220 90-180d=0.0217 30-90d=0.0269 short=0.0998
+    Step 1000/10625 | Loss: 6.1961 | LR: 5.44e-04
+    Step 2000/10625 | Loss: 6.1910 | LR: 5.38e-04
+    Step 3000/10625 | Loss: 6.1892 | LR: 5.31e-04
+    Step 4000/10625 | Loss: 6.1906 | LR: 5.25e-04
+    Step 5000/10625 | Loss: 6.1884 | LR: 5.18e-04
+    Step 6000/10625 | Loss: 6.1894 | LR: 5.12e-04
+    Step 7000/10625 | Loss: 6.1912 | LR: 5.05e-04
+    Step 8000/10625 | Loss: 6.1924 | LR: 4.99e-04
+    Step 9000/10625 | Loss: 6.1921 | LR: 4.92e-04
+    Step 10000/10625 | Loss: 6.1914 | LR: 4.86e-04
+  Epoch  8/15 | Loss: 6.1911 | Avg Hit@10: 0.0223
+    PERBUCKET ep8 >365d=0.0173 180-365d=0.0214 90-180d=0.0222 30-90d=0.0282 short=0.0996
+  Early stopping at epoch 8
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0307       0.0164
+90-180d      0.0233       0.0118
+180-365d     0.0181       0.0091
+>365d        0.0194       0.0092
+short        0.0987       0.0673
+
+Model saved to: ck/kindle_store_vs_statictextalignT.pt

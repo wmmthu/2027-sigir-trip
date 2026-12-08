@@ -1,0 +1,1712 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+% 表格行由 make_tables_final.py（数据表）、make_tables_v4.py（阶段 V2 结果表：两档热门权重，W、s、w 全部在选择半边选）
+% 与 make_tables_v2.py（附录门控先验表）从逐用户结果生成（宏定义）
+\input{tab_f_data}\input{tab_v4_main}\input{tab_v4_ablation}\input{tab_v4_subgroup}\input{tab_v4_all}\input{tab_v4_hyper}\input{tab_v4_robust}\input{tab_v4_content}\input{tab_v4_perbucket}\input{tab_w_newdata}\input{tab_w_newcat}\input{tab_w_newabl}\input{tab_w_metrics}\input{tab_w_calib}\input{tab_w_gru}\input{tab_w_dropout}\input{tab_v2_gate}\input{tab_w_cluster}\input{tab_xb}\input{tab_y}\input{tab_z}\input{tab_yd}\input{tab_aa5}\input{tab_aa}\input{tab_ab}\input{tab_ab2}\input{tab_ac}\input{tab_ac1}\input{tab_ad3}\input{tab_ae0}\input{tab_x_base}\input{tab_x_form}\input{tab_secx}\input{tab_x_all}\input{tab_counts}
+
+% 附录浮动体更紧凑（评审 14：附录页面留白多）
+\renewcommand{\topfraction}{0.95}\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\floatpagefraction}{0.7}\renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{4}\setcounter{totalnumber}{6}
+\begin{document}
+
+\title{TRIP: Text-Grounded Items and Return-Time Popularity for Zero-Observation
+User Reactivation}
+
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Anonymous Institution}
+  \country{}
+}
+
+\begin{abstract}
+Users who return after a long absence come back to a changed catalog. A recent
+gap-gated plugin blends a frozen sequential backbone with a learned global prior. With
+parameters fitted before a global temporal cut, popularity counted before each return
+and all selection on held-out users, we find on seven Amazon categories that the plugin's
+prior never significantly helps, that for 9--55\% of users absent $\geq\!365$ days the
+returning item had no interactions before the cut, and that popularity just before the
+return is a strong baseline. We propose \textbf{TRIP}, a three-ingredient recipe: a
+text-based item representation that can rank unseen items, a norm calibration for those
+items, and return-time popularity with separate weights for gaps of $<\!30$ and
+$\geq\!30$ days. For users absent $\geq\!365$ days the hybrid (ID plus text) form improves
+Hit@10 over the ID-only backbone (+28\% to +834\%) and over the popularity baseline on all
+seven categories after Holm correction (narrowly on Movies, and there not when the baseline's count ties are broken at random). On the original window grid
+both gains hold across seeds, cuts, a second backbone and other metrics, except against
+popularity on Movies and against the backbone on Grocery (some seeds and cuts) and, in
+Hit@5, on Grocery and Sports. Three pre-registered blind confirmations on four further categories confirm both
+gains, and the text and calibration components on one of the two chosen for many new items. Return-time popularity
+is the most consistent component. For these users we recommend the text-only form
+(TRIP-text) as a simpler starting point to validate: on the seven categories it has no
+detected disadvantage against the hybrid and is better on CDs (in all three seeds tried
+there), although its training was cut off by our epoch cap on four of them; evaluated afterwards on the four further categories it also beats both
+references, but loses to the hybrid on Pet Supplies.
+\end{abstract}
+
+\keywords{sequential recommendation, user reactivation, cold-start items,
+popularity, content representation, temporal evaluation}
+
+\begin{CCSXML}
+<ccs2012>
+<concept>
+<concept_id>10002951.10003317.10003347.10003350</concept_id>
+<concept_desc>Information systems~Recommender systems</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Information systems~Recommender systems}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+A sequential recommender~\cite{sasrec,gru4rec} encodes a user from their recent
+interactions. For a user whose next interaction comes months or years after the last,
+that encoding is stale, and at that moment no newer interaction can correct it. We study
+this \emph{zero-observation reactivation} regime as next-item ranking after a long
+observed gap: unlike cold start the user has a history, unlike the usual next-item
+setting it is old. Our logs are reviews, so a gap is a gap between observed reviews,
+not proof of absence from the platform, and only users who review again are evaluated;
+``absent'' below is short for this. It is also the
+regime in which the catalog has drifted the most: new items appeared and popularity
+moved while the user was away.
+
+A recent plugin, DeltaGate~\cite{deltagate}, targets exactly this regime. It freezes a
+pretrained backbone and, conditioned on the return gap $\Delta t$, uses a
+per-dimension gate to blend the user representation with a learnable global prior.
+We revisit the problem under a protocol that fits every parameter on data before a
+global cut and builds every serving-time feature from data before the user's return
+(Section~\ref{sec:protocol}) and on seven Amazon categories. Three
+observations guide the design of our method.
+
+\textbf{(1) The learned prior brings no detected gain.} The released plugin
+initializes its prior at zero. On none of the seven categories does it significantly
+improve the frozen backbone (Section~\ref{sec:gated}).
+
+\textbf{(2) Long-absent users return to new items.} On the seven categories, for 9\% to
+55\% of users absent for $\geq\!365$ days the item they interact with on return had no
+interactions before the training cut (Table~\ref{tab:data}). Such items have no trained
+ID embedding, and every ID-only sequential model we evaluate there without an explicit
+popularity term --- the backbone and the plugin with any of its priors --- ranks them
+in the top-10 for \emph{exactly zero} of these users (Table~\ref{tab:subgroup}; on two
+later categories only the backbone was run, also with zero).
+
+\textbf{(3) What is popular right now is a strong signal.} On our original
+30--180-day window grid, a non-personalized ranking by popularity in the window just before the user's return
+(\emph{WindowPop}) reaches $0.0578$ Hit@10 for users absent $\geq\!365$ days on
+Video Games, six times the ID-only backbone ($0.0093$) and almost three times our
+first content-based variant, a gated return-time prior on the hybrid representation
+($0.0202$; Table~\ref{tab:gate}). It can rank new items, and it reflects what the
+catalog looks like at the moment of return.
+
+\textbf{TRIP} (\emph{Text-grounded items and Return-tIme Popularity}) acts on all
+three. Each item is represented by its ID embedding plus a projection of a frozen
+text embedding, and items never seen in training by text alone, with their norm
+calibrated to trained items. At serving time the backbone's scores are combined
+with the item's popularity in the window before the user's return, with one
+weight for users with gaps $<\!30$ days and one for the rest. The window length,
+the calibration scale and both weights are selected on held-out users. A window of 7
+or 14 days is selected on five of the seven categories. On all seven, the weight for
+users with gaps $<\!30$ days is smaller than for the rest, and zero on four.
+
+Each of TRIP's components is simple, and none is new in isolation. We present TRIP
+as a recipe rather than an architecture: (i) a content representation that can rank
+items never seen in training, (ii) a norm calibration that puts those items on the
+scale of trained ones, and (iii) popularity counted at the moment of return, with
+its own weight for users with gaps $\geq\!30$ days. Our experiments establish,
+under that protocol, how much each ingredient matters for returning users, and how
+little the rest does. For users
+absent $\geq\!365$ days, the ID part of the hybrid representation brings no detected
+gain on the seven development categories, so we recommend the text-only form (TRIP-text)
+as a starting point to validate; on four further categories, evaluated afterwards, it
+loses to the hybrid on Pet Supplies.
+
+\textbf{Contributions.}
+\begin{itemize}
+\item \textbf{TRIP}, a three-ingredient recipe for reactivation --- a content item
+representation (ID plus text is the form we froze and confirmed blind; text alone,
+calibrated, is what we recommend for long-absent users, with the scope stated in
+Section~\ref{sec:content}),
+cold-item norm calibration, and a return-time popularity term --- with no change to
+the backbone's training objective (Section~\ref{sec:method}).
+\item An evaluation on seven categories that fits every parameter before a global cut,
+builds every feature from data before the user's return and selects on held-out users,
+paired intervals and Holm correction, further seeds and cuts, a second backbone, and
+pre-registered baselines (training-free text retrieval, a DropoutNet-style encoder,
+decayed popularity, other content encoders), plus three pre-registered blind
+confirmations on four categories opened only after the method was frozen
+(Sections~\ref{sec:protocol},~\ref{sec:results}).
+\item A component analysis (Sections~\ref{sec:ablation}--\ref{sec:content}): return-time
+popularity is the most consistent component; text and calibration have detected effects
+on some categories only; separating users with gaps $<\!30$ days matters, finer gap
+buckets show no gain; and the original plugin's gated prior brings no significant gain
+once the popularity term is present.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Sequential recommendation.} Sequential recommenders encode a user's history
+with recurrent~\cite{gru4rec,hidasiplus}, convolutional~\cite{caser},
+attentive~\cite{narm,stamp}, graph-based~\cite{srgnn}, self-attentive~\cite{sasrec},
+or bidirectional~\cite{bert4rec} encoders built on the Transformer~\cite{attention}
+and implicit-feedback objectives~\cite{bpr,ncf}, with self-supervised~\cite{s3rec,cl4srec},
+all-MLP~\cite{fmlprec} and time-aware~\cite{tisasrec,timelstm} variants. They
+assume a reasonably fresh history and a stable item vocabulary.
+
+\textbf{Reactivation and cold start.} Recommending to users with little or old
+history is a long-standing problem~\cite{schein}. Cold-start methods synthesize
+representations from side information or a few interactions~\cite{dropoutnet,melu};
+DropoutNet~\cite{dropoutnet} trains with preference inputs dropped so that content
+alone yields usable representations, the same idea as our ID dropout. The
+gap-gated plugin~\cite{deltagate} isolates zero-observation reactivation by
+freezing the backbone and learning a gap-conditioned gate to a global prior; we
+evaluate it as a baseline and its gated-prior mechanism as an ablation.
+
+\textbf{Content-based item representations.} Representing items by text makes
+sequential models transferable across domains and usable for unseen
+items~\cite{unisrec}. We use an off-the-shelf sentence encoder~\cite{sbert,minilm}
+and add its projection to the ID embedding.
+
+\textbf{Popularity.} Popularity is a strong and often under-reported
+baseline~\cite{steck,cremonesi}. Ji et al.~\cite{popbaseline} show that popularity
+measured at the time of interaction is much stronger than global popularity and
+that leave-one-out evaluation mixes time across users; PARE~\cite{pare} adds a
+popularity-trend predictor to existing recommenders. TRIP's popularity term follows
+this line, counted at the user's return with a weight that depends on whether the
+user's gap is $\geq\!30$ days; our
+results confirm, for returning users, how strong time-aware popularity is.
+
+\textbf{Evaluation.} Recommender results are often hard to reproduce, and protocol
+choices --- sampled metrics~\cite{sampledmetrics}, splits and tuning~\cite{rigoreval}
+--- change conclusions~\cite{reproduce,rendlemf}. We use a global temporal split
+throughout and select every tuned quantity on held-out users.
+
+\section{Problem and Evaluation Protocol}
+\label{sec:protocol}
+\textbf{Setting.} A user's chronological history is $(i_1,\dots,i_n)$ with
+timestamps $(t_1,\dots,t_n)$. The target is the last item $i_n$, the context is
+$(i_1,\dots,i_{n-1})$, and the return gap is $\Delta t = t_n - t_{n-1}$. We bucket
+users by $\Delta t$ ($<\!30$d, 30--90d, 90--180d, 180--365d, $\geq\!365$d) and focus on
+the $\geq\!365$d bucket (``long-absent'' users); ``gaps $<\!30$ days'' and ``$\geq\!30$
+days'' refer to the same $\Delta t$ throughout. Metrics are Hit@10 under full ranking over the catalog.
+
+\textbf{Protocol.} We cut the timeline at the 70th percentile ($q{=}0.7$)
+$T$ of training interaction times. Every learned component --- backbone, item
+embeddings, text projection, gates, static popularity --- uses only interactions
+before $T$. Test users are those whose return time $t_n$ is at or after $T$; their
+own history is used as input, as it would be at serving time. Two further rules
+apply.
+\begin{itemize}
+\item \emph{Pre-return statistics.} Return-time popularity is counted over the
+$L$-day window that precedes the window containing the user's return, from the targets
+of all training samples, i.e.\ every user's second to second-to-last interaction (the
+first has no history, the last is held out). This includes interactions after
+$T$ --- by any user, including earlier interactions of other test users --- all of
+which precede the user's return and are therefore available at serving time; no
+model parameter is fitted to them. Counting only before $T$ would leave these windows empty for most test users
+(with 30-day windows, 96--98\% of the $\geq\!365$d reporting users; 84--95\% with 90-day and over 99\% with 7-day windows), and a time-varying statistic
+would silently fall back to a static one.
+\item \emph{Selection on held-out users.} We split the post-$T$ test users into two
+halves by alternating assignment in the stored order of the test list (users in order of
+first appearance in the raw file; fixed by preprocessing, before any model is trained); neighbouring
+users fall into different halves, and the halves' gap-bucket shares agree within 0.8
+percentage points on every category. Checkpoint selection and early stopping (of the backbone and of every plugin)
+and every serving-time hyperparameter (TRIP's window, calibration multiple and
+weights, and WindowPop's window; Section~\ref{sec:method}) use one half; all numbers
+we report are on the other half, with one selected configuration per experiment.
+\end{itemize}
+We compare methods on the same reporting users with a paired user-level bootstrap
+($B{=}5{,}000$) and report 95\% intervals; $p$-values are twice the smaller bootstrap
+tail mass at zero. Unqualified ``significant'' means that the
+95\% interval excludes zero (nominal, uncorrected); ``after correction'' means a
+Holm-adjusted $p<0.05$ within the stated family of tests. For the main comparison we apply Holm
+correction within each column of seven tests, as registered (Section~\ref{sec:main}). We do not use
+per-user leave-one-out, because there item embeddings and popularity counts are
+learned from interactions that happen after many test users' returns. The protocol
+keeps every fitted parameter and every selected hyperparameter away from the
+reporting users' targets (their histories before $T$ are training data, as for any
+known user); it does not make our design decisions blind, and we disclose those
+made after seeing reporting-half results in Section~\ref{sec:discussion}. Split hashes,
+tie handling and the candidate set are documented in Appendix~\ref{app:repro}.
+
+\section{Method: TRIP}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=1.8mm]},
+  b/.style={draw,rounded corners,align=center,inner sep=3pt,minimum height=8mm,minimum width=22mm},
+  fz/.style={b,fill=blue!8}, pr/.style={b,fill=orange!14}, tx/.style={b,fill=violet!10},
+  io/.style={draw,dashed,align=center,inner sep=3pt,minimum height=7mm,minimum width=18mm},
+  l/.style={font=\scriptsize\itshape,inner sep=1.5pt,fill=white}]
+\node[io] (txt) at (0,2.2)  {item text\\(title, category, \dots)};
+\node[io] (seq) at (0,0.6)  {history $i_{1:n-1}$};
+\node[io] (win) at (0,-1.0) {interactions in the\\window before return};
+\node[io] (gap) at (0,-2.4) {return gap $\Delta t$};
+\node[tx] (ie) at (3.8,2.2) {hybrid item table\\$e_j=m_j u_j+W t_j$\\+ norm calibration};
+\node[fz] (bb) at (3.8,0.6) {sequential\\backbone};
+\node[pr] (pop) at (3.8,-1.0) {return-time popularity\\$s_{\text{pop}}(j)$};
+\node[pr] (w) at (3.8,-2.4) {weight $w(\Delta t)$:\\$w_{\text{short}}$ / $w_{\text{long}}$};
+\node[b,fill=gray!8,minimum height=12mm,minimum width=30mm] (pers) at (8.0,0.6) {personal score\\$z\big(\langle h_{\text{pers}},e_j\rangle\big)$};
+\node[b,fill=yellow!14,minimum height=26mm,minimum width=34mm] (sc) at (12.0,-0.3)
+  {$\mathrm{score}(j)=z\big(\langle h_{\text{pers}},e_j\rangle\big)$\\$+\,w(\Delta t)\,z\big(s_{\text{pop}}(j)\big)$\\ranked items};
+\draw[->] (txt.east)--(ie.west);
+\draw[->] (seq.east)--(bb.west);
+\draw[->] (win.east)--(pop.west);
+\draw[->] (gap.east)--(w.west);
+\draw[->] (ie.south)-- node[l,right]{$e_j$} (bb.north);
+\draw[->] (ie.east) -| node[l,above,pos=0.25]{$e_j$ (all items, incl.\ new)} (pers.north);
+\draw[->] (bb.east)-- node[l,above]{$h_{\text{pers}}$} (pers.west);
+\draw[->] (pers.east) -- (pers.east-|sc.west);
+\draw[->] (pop.east) -- (pop.east-|sc.west);
+\draw[->] (w.east) -| (sc.south);
+\end{tikzpicture}
+\caption{\textbf{TRIP overview.} Items are represented by an ID embedding $u_j$ plus
+a projection $W t_j$ of a frozen text embedding $t_j$; items never seen in training
+have $m_j{=}0$ and are represented by text alone, with their norm calibrated to that
+of trained items (violet). The backbone (blue) is trained on this table. At serving
+time, the standardized personal score of every item, including new ones, is combined
+with the item's standardized popularity in the window before the user's return,
+weighted by one of two weights (gap $<\!30$ or $\geq\!30$ days) selected on
+held-out users (orange).}
+\label{fig:method}
+\end{figure*}
+
+\textbf{Hybrid item representation.} Let $t_j\in\mathbb{R}^{384}$ be a frozen sentence
+embedding of item $j$'s metadata (title, brand, category path and the start of the
+description), computed with all-MiniLM-L6-v2~\cite{sbert,minilm}, and
+$u_j\in\mathbb{R}^D$ its ID embedding. The item vector used in the backbone --- in the
+input sequence and for scoring --- is
+\begin{equation}
+e_j = m_j\,u_j + W t_j,
+\label{eq:hybrid}
+\end{equation}
+where $W\in\mathbb{R}^{D\times 384}$ is learned with the backbone and $m_j{=}0$ for
+items that never occur in the training data (\emph{cold items}); their ID embedding
+would otherwise only receive negative gradients. While training we additionally set
+$m_j{=}0$ for a random 30\% of items in each step (ID dropout), so that the text
+pathway alone yields usable vectors, as in DropoutNet~\cite{dropoutnet}.
+
+\textbf{Cold-item norm calibration.} Text-only vectors come out on a different scale
+from trained items. Because scores are inner products, a systematically smaller norm
+can suppress their scores. After training, we rescale each cold item's
+vector to a multiple $s$ of the mean norm of warm items,
+$\tilde e_j = (s\,\bar n_{\text{warm}}/\lVert e_j\rVert)\,e_j$ for $m_j{=}0$, leaving its
+direction unchanged; $s$ is selected on held-out users (below), so it is a tunable scale and not a strict alignment ($s{=}2$ is selected where calibration matters most; Table~\ref{tab:hyp}). Before calibration the
+cold-to-warm norm ratio is 0.73--0.94 on six categories and 1.32 on Kindle
+(Table~\ref{tab:data}).
+
+\textbf{Return-time popularity.} We divide time into windows of $L$ days. For a user
+returning in window $p$, let $c_{p-1}(j)$ be the number of interactions with item $j$
+in window $p{-}1$, excluding held-out target interactions
+(Section~\ref{sec:protocol}). The final score of
+item $j$ is
+\begin{equation}
+\begin{split}
+\mathrm{score}(j) ={}& z\big(\langle h_{\text{pers}}, \tilde e_j\rangle\big)\\
+&+ w(\Delta t)\; z\big(\log(1+c_{p-1}(j))\big),
+\end{split}
+\label{eq:score}
+\end{equation}
+where $z(\cdot)$ standardizes over the catalog (per user for the personal score, per
+window for popularity), so that the weights are comparable across categories. The
+weight takes two values, $w(\Delta t)=w_{\text{short}}$ for $\Delta t<30$ days and
+$w_{\text{long}}$ for $\Delta t\geq30$ days; $w{=}0$ recovers the ranking of the calibrated backbone alone. Because
+popularity is counted for every item, new items that became popular during the user's
+absence can be ranked directly.
+
+\textbf{Selection.} TRIP has four serving-time hyperparameters, all chosen on the
+selection half of the test users (Section~\ref{sec:protocol}) from grids fixed in
+advance: the window length $L$ (7, 14, 30, 60, 90 or 180 days), the calibration multiple
+$s$ (0.5, 0.75, 1, 1.25, 1.5 or 2), and the two weights, each from 0, 0.25, 0.5, 1, 2,
+4, 8 and 16. For every pair $(s,L)$ we pick $w_{\text{long}}$ to
+maximize the mean Hit@10 over the four gap buckets of $\geq\!30$ days (30--90d,
+90--180d, 180--365d, $\geq\!365$d; ties to the smaller weight), and we then pick the
+pair with the highest such mean (ties to $s{=}1$, $L{=}90$); $w_{\text{short}}$ is
+picked for the selected pair to maximize Hit@10 of users with gaps $<\!30$ days.
+One selected configuration per experiment is evaluated on the reporting half. WindowPop and ID+pop
+select their window $L$ from the same grid by the same criterion. The 7- and 14-day
+windows were added after the other experiments: an exploration showed that WindowPop
+gains from them, so the original grid (30--180 days) was unfair to the popularity
+baseline. We registered the extended comparison in advance of computing TRIP with the
+new windows (Section~\ref{sec:main}). Table~\ref{tab:main} uses the extended grid,
+Table~\ref{tab:mainorig} the original one, Table~\ref{tab:blind} both; all other analyses
+use the original grid unless a caption says ``extended grid''. An earlier version of the method used one weight
+per gap bucket; Section~\ref{sec:ablation} compares the two.
+
+\textbf{Cost.} Text embeddings are computed once; the popularity term needs one count
+vector per window. TRIP adds no trainable parameters beyond the text projection $W$
+and the serving-time scalars $s$, $L$, $w_{\text{short}}$ and $w_{\text{long}}$.
+
+\textbf{Which parts we test.} The three ingredients are the content pathway
+(Eq.~\ref{eq:hybrid}), the calibration and the popularity term (Eq.~\ref{eq:score}).
+TRIP denotes the hybrid form of Eq.~\ref{eq:hybrid}; TRIP-text, which we recommend for
+long-absent users with the scope and the Pet Supplies exception of
+Section~\ref{sec:content}, is a backbone trained separately with text
+embeddings only, with the same popularity term, selection and calibration (still applied
+only to items without interactions before $T$).
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Data.} We use seven 5-core categories of the Amazon-2018 reviews~\cite{amazon2018}: the
+three of the original work~\cite{deltagate} (Video Games, CDs \& Vinyl, Movies \& TV) and
+Kindle Store, Grocery, Toys \& Games and Sports \&
+Outdoors, and, for the blind confirmations of Section~\ref{sec:blind}, Office Products,
+Pet Supplies, Cell Phones \& Accessories and Electronics, all preprocessed with user-level chronological ordering as in the
+original work (for its three categories our item, training-sample and test-user counts match its reported ones exactly). Item text
+comes from the public Amazon-2018 metadata; coverage is above 99.5\% except for CDs
+(91.7\%); items without metadata receive a zero text vector, so a cold item without
+metadata cannot be ranked by content. On Kindle the brand field is a placeholder for 87\% of items (titles are
+present). Table~\ref{tab:data} summarizes the splits.
+
+\begin{table*}[t]
+\centering
+\caption{Temporal splits. Training interactions before the cut $T$; test users
+returning at or after $T$ (one half for selection, one half for reporting). ``New
+targets'' is the share of $\geq\!365$d reporting users whose target never occurs before
+$T$; ``cold items'' is the number of catalog items without a trained ID embedding;
+the norm ratio is the mean norm of text-only vectors over that of trained items,
+before calibration.}
+\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Category & train (${<}T$) & test users (${\geq}T$) & $\geq\!365$d reported & new targets & cold items & norm ratio & text coverage \\
+\midrule
+\FtabData
+\midrule
+\multicolumn{8}{l}{\emph{Blind confirmation categories (Section~\ref{sec:blind}), opened only after the method was frozen}} \\
+\YtabNewdata
+\ZtabXBdata
+\ZtabYdata
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Models.} The backbone is SASRec~\cite{sasrec} ($D{=}128$, two layers, two
+heads, maximum length 50, dropout 0.2, learning rate $10^{-3}$, batch 128), trained
+for up to 25 epochs with patience 5, keeping the checkpoint with the highest mean selection-half Hit@10 over the gap buckets of $\geq\!30$ days (buckets without hits left out). ID-only backbones stopped after 8--11 epochs and hybrid ones after 7--14, except on Kindle (cap reached); the text-only backbone reached the cap in 7 of its 17 runs (Appendix~\ref{app:train}). Gated plugins are trained for up to 15 epochs
+with patience 4 on the frozen backbone. ID dropout (0.3) and the three selection
+grids were fixed before running. The main results use seed 1 and $q{=}0.7$;
+Section~\ref{sec:robust} repeats the original-grid comparison with seeds 2 and 3 and with cuts $q{=}0.6$ and
+$q{=}0.8$, re-running the whole pipeline including selection.
+
+\textbf{Compared systems.} \emph{ID-only backbone}; the original \emph{gap-gated
+plugin} (DeltaGate) with its zero prior (DG-zero)~\cite{deltagate}; \emph{GlobalPop}, ranking by
+popularity before $T$ (at most $0.006$ on any category; Table~\ref{tab:mainorig}); \emph{WindowPop}, ranking by popularity in the window before
+the return (the same counts as TRIP's term, with its own selected window); the ID-only
+backbone with TRIP's popularity term; the hybrid backbone with calibration but
+without the popularity term; TRIP; and TRIP without its ID part, a calibrated
+text-only SASRec with the same popularity term and selection. As content-based alternatives to the hybrid
+representation (Section~\ref{sec:content}) we train a \emph{text-only} SASRec, whose
+item vectors are $W t_j$ for all items, and a \emph{UniSRec-style} encoder, our
+re-implementation of UniSRec's item encoder~\cite{unisrec} (parametric whitening and
+an 8-expert mixture over the same text embeddings, plus the ID embedding) trained from
+scratch on the pre-$T$ data without its cross-domain pre-training; the released
+pre-trained weights were trained on Amazon review data spanning the whole timeline,
+including several of our categories, and would leak post-$T$ interactions. Both are given the
+same popularity term, with window and weights selected in the same way, with and
+without norm calibration. Section~\ref{sec:content} adds a training-free text
+retrieval baseline, a DropoutNet-style encoder and decayed popularity.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Main results}
+\label{sec:main}
+
+\begin{table*}[t]
+\centering
+\caption{$\geq\!365$d Hit@10 on the reporting users. ``ID+pop'' adds TRIP's return-time
+popularity term to the ID-only backbone; WindowPop, ID+pop and TRIP select their
+window from 7--180 days (and TRIP its calibration multiple) and weights on the
+selection half; Table~\ref{tab:grid} gives the original 30--180-day grid. $\Delta$ columns are TRIP
+minus the reference in units of $10^{-3}$ with paired 95\% bootstrap intervals; bold
+$\Delta$: the 95\% interval (unrounded) excludes zero; $^\dagger$: significant after Holm
+correction within each $\Delta$ column (7 tests, as registered; jointly over all 14 every
+test stays significant, largest adjusted $p{=}0.048$). ``no pop.'': TRIP without the
+popularity term. TRIP-text: the text-only instantiation (a separately trained calibrated text-only
+SASRec with the same popularity term and selection; paired tests in
+Table~\ref{tab:content}). Relative gains over the ID-only backbone (parentheses) are computed from
+the displayed values. Hyperparameters, raw hits and block intervals: Table~\ref{tab:hyp}.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{l ccc cc c c ll}
+\toprule
+ & \multicolumn{3}{c}{baselines} & \multicolumn{2}{c}{partial TRIP} & & & & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Category & ID bb. & DG-zero & WindowPop & ID+pop & no pop. & \textbf{TRIP} & TRIP-text & $\Delta$ vs ID bb. & $\Delta$ vs WindowPop \\
+\midrule
+\ZtabZmain
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+Table~\ref{tab:main} (and Figure~\ref{fig:main} in the appendix) reports the main comparison for users
+absent $\geq\!365$ days. TRIP improves the ID-only backbone on all seven categories,
+from $+28\%$ (Grocery, Sports) to $+834\%$ (Video Games, $0.0093\!\to\!0.0869$), and
+WindowPop on all seven, by
+$2.1\times10^{-3}$ (Movies) to $17.9\times10^{-3}$ (Video Games). All 14 differences
+are significant after Holm correction within each column, as registered, and jointly
+(adjusted $p{=}0.048$ for Movies against WindowPop and Toys against the backbone), but
+Movies' 30-day block-bootstrap interval includes zero ($[-1.1,+6.1]\times10^{-3}$;
+Table~\ref{tab:hyp}): a small advantage over users, not robust to temporal clustering. WindowPop's integer counts tie often with short windows, and our rule (ties by item index, which favours older items) is not neutral: with ties resolved in expectation, a sensitivity analysis registered after the reviews, TRIP's advantage stays significant after correction on six categories and on the four blind ones but not on Movies ($+1.8\times10^{-3}$, $[-0.1,+3.7]$); with every tie resolved for the target, an upper bound, WindowPop is above TRIP on Video Games and Movies (Table~\ref{tab:tiesym}). WindowPop is strong
+on Video Games, CDs and Movies, where 21--55\% of the targets are new items, and weak on
+Grocery, Toys and Sports (9--18\%), but also on Kindle despite 31\%; adding the same popularity term to the ID-only backbone
+(ID+pop) brings it close to WindowPop on the first three categories. Over all
+reporting users, regardless of gap, TRIP is above both the ID-only backbone and
+WindowPop on every category but below ID+pop on CDs and Movies (Table~\ref{tab:xall}); checkpoints are selected
+for gaps $\geq\!30$ days, so all-user numbers do not describe models tuned for mixed traffic.
+
+\textbf{Window grid.} The 7- and 14-day windows were registered after an exploration
+showed that WindowPop gains from them (Movies: $0.0389\to0.0495$, then above TRIP on
+the original grid), and before TRIP was run with them; the registered rule made this the
+main comparison whatever its outcome. On Toys the extended grid selects 14 days and
+loses $2.1\times10^{-3}$ on the reporting half (Table~\ref{tab:grid}). The original-grid comparison (also 7/7 against WindowPop) is
+Table~\ref{tab:mainorig}. Below, the ablation, baseline, content-encoder and all-user
+tables use the extended grid; subgroups, calibration variants, most robustness runs,
+other metrics, the historical clustered-interval table (Table~\ref{tab:cluster}) and GRU4Rec
+use the original grid; Table~\ref{tab:hyp} gives extended-grid clustered intervals.
+
+\subsection{Ablations}
+\label{sec:ablation}
+
+\begin{table*}[t]
+\caption{Ablations on the extended window grid: $\Delta$ $\geq\!365$d Hit@10 of TRIP minus
+each variant, in units of $10^{-3}$, with paired 95\% bootstrap intervals. Positive means
+the removed or replaced component helps. Bold: the interval excludes zero; $^\dagger$:
+significant after Holm correction over all 35 tests. Every variant selects its window,
+calibration multiple (where it has one) and weights on the selection half in the same
+way as TRIP; ``no popularity'' and ``static popularity'' do not depend on the window.
+The original-grid version, with the gated prior, is Table~\ref{tab:ablorig}.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccccc}
+\toprule
+Category & no text & no calibration & no popularity & static popularity & per-bucket weights \\
+\midrule
+\AAtabAbl
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:ablation} removes or replaces one component at a time, always on the
+same users; every variant re-selects its own window,
+calibration multiple and weights on the selection half.
+
+\textbf{Return-time popularity} is the most consistent component: removing it costs
+after Holm correction on five categories, by up to $0.0628$ on Video Games, and
+replacing it with static popularity --- the same term counted over the whole training
+period --- costs on the same five. Neither has a detected effect on Grocery and Toys; on Toys no
+component makes a significant difference.
+
+\textbf{Per-bucket weights.} One weight per gap bucket (the earlier form of the
+method) changes no $\geq\!365$d result significantly on either grid, and on the original grid
+the weights it selects for the four buckets of $\geq\!30$ days are identical on five
+categories (Table~\ref{tab:perbucket}). The separate short-gap weight matters for the
+selected policy: using $w_{\text{long}}$, selected on the buckets of $\geq\!30$ days, also
+for users with gaps $<\!30$ days lowers Hit@10 over all reporting users significantly on
+every category, by $1.2\times10^{-3}$ to $30.2\times10^{-3}$ (original grid,
+Table~\ref{tab:all}); for recently active users, popularity mostly displaces what their
+fresh history predicts. This supports the override, not 30 days as the best threshold,
+and is no comparison with one weight selected for all users.
+
+\textbf{Content.} Removing text (i.e.\ the ID-only backbone with the popularity
+term) costs after correction on Video Games ($0.0193$) and CDs ($0.0155$), and on
+Movies and Grocery before correction only (Grocery: registered Holm $p{=}0.0504$, but
+0.0425 with exact and 0.0370 with 50,000-draw $p$-values; Table~\ref{tab:flip}). Removing calibration costs after correction
+on Video Games ($0.0132$) and CDs ($0.0140$), and on Sports before correction only; on
+Kindle, where text-only vectors are already larger than trained ones, it has no
+significant effect. Calibration variants (original grid, Table~\ref{tab:calib}) show that the multiple
+selected on held-out users is close to the best available: fixing $s{=}1$ is
+significantly worse on four categories, and an oracle choosing $s$ on the reporting
+users gains at most $2.8\times10^{-3}$.
+
+\subsection{The gated prior of prior work}
+\label{sec:gated}
+The original plugin's zero prior does not significantly improve the ID-only
+backbone on any category (Table~\ref{tab:gate}). An informative prior helps after
+correction only without the popularity term; with it, adding the gated prior (at TRIP's
+selected window and calibration multiple) improves no category even before correction.
+TRIP therefore does not include it; details are in Appendix~\ref{app:gated}.
+
+\subsection{Where the gain comes from}
+\label{sec:where}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. $\geq\!365$d Hit@10 split by whether the target item is new (no interactions
+before $T$) or was seen before $T$ (descriptive; no tests). ``ID plug.'' is the
+maximum over the ID-only gap-gated plugins (DG-zero, static and return-time gated
+priors; not run on the blind Cell Phones and Electronics categories, last rows).}
+\label{tab:subgroup}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llr cccccc}
+\toprule
+Category & target & $n$ & ID bb. & ID plug. & ID+pop & WinPop & no pop. & TRIP \\
+\midrule
+\XtabSubgroup
+\midrule
+\ZtabXBsub
+\midrule
+\ZtabYsub
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:subgroup} splits users absent $\geq\!365$ days by their target
+(descriptive). On new targets the ID-only backbone and every ID-only plugin score
+exactly zero on all seven categories; the popularity term lets the ID-only backbone
+reach them on Video Games, CDs and Movies, the calibrated hybrid reaches them through
+content (e.g.\ $0.0558$ on CDs), and TRIP, combining both, is the best system on new
+targets on those three categories. On seen targets TRIP is below the ID-only backbone
+on Video Games and CDs, where its whole gain comes from new targets, and above it on
+the other five; on Kindle the ID-only backbone with the popularity term is the best
+system on seen targets, which is why removing text does not cost there.
+
+\subsection{Robustness to seed and cut}
+\label{sec:robust}
+
+\begin{table*}[t]
+\centering
+\caption{Robustness: $\geq\!365$d Hit@10 of TRIP minus the ID-only backbone / minus
+WindowPop (units of $10^{-3}$) when the whole pipeline --- backbone training,
+checkpoint selection and selection of $L$, $s$ and the weights (and of WindowPop's
+window) --- is re-run with another seed or another temporal cut $q$, on the original
+grid (top) and, for Movies and Toys, on the extended grid (bottom). $^*$: the paired
+95\% bootstrap interval excludes zero (no multiplicity correction).}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l ccccc}
+\toprule
+Category & seed 1, $q{=}0.7$ & seed 2 & seed 3 & $q{=}0.6$ & $q{=}0.8$ \\
+\midrule
+\multicolumn{6}{l}{\emph{Original window grid (30--180 days)}} \\
+\XtabRobust
+\midrule
+\multicolumn{6}{l}{\emph{Extended window grid (7--180 days), Movies and Toys}} \\
+\AAtabRob
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:robust} re-runs the whole pipeline, selection included, with two
+further seeds and with cuts at the 60th and 80th percentiles. Each gain is
+nominally significant in all five runs on six categories, and both are on five. Over
+the backbone on Grocery the gain is positive in all five runs but significant in two. Over WindowPop on Movies it is
+not robust (not significant for seed 3, and WindowPop is significantly better at
+$q{=}0.8$, by $0.8\times10^{-3}$); there the two should be regarded as close. On the
+extended grid (bottom of Table~\ref{tab:robust}), TRIP's advantage over WindowPop on
+Movies is significant in three of the five runs (not for seeds 2 and 3) and on Toys in
+all five; over the backbone it is significant in all ten.
+
+\textbf{Clustered intervals.} Users returning at nearly the same time share
+popularity counts, so we also resample 30- or 90-day blocks of return time instead of
+users (original grid, Table~\ref{tab:cluster}; extended grid, Table~\ref{tab:hyp}). Every
+main and blind comparison stays significant after Holm correction except TRIP against
+WindowPop on Movies, whose significance depends on the block length and origin
+(Table~\ref{tab:pvals}), in line with the robustness runs.
+
+\textbf{Other metrics.} At the hyperparameters selected on Hit@10, TRIP is nominally
+significantly better than WindowPop for every category and each of Hit@5, Hit@20,
+NDCG@10 and NDCG@20, and than the ID-only backbone everywhere except Hit@5 on Grocery and
+Sports (positive, interval includes zero; Table~\ref{tab:metrics}).
+
+\subsection{Further baselines and variants}
+\label{sec:content}
+
+\begin{table*}[t]
+\centering
+\caption{Further baselines on the extended window grid, each with its own
+hyperparameters selected on the selection half by the same rule as TRIP. $\geq\!365$d
+Hit@10 on the reporting users; $\Delta$: TRIP minus the baseline (penultimate column:
+DecayPop minus WindowPop; last column: TRIP minus TRIP-decay), $10^{-3}$, paired 95\% interval; bold: excludes zero; $^\dagger$:
+Holm within the pre-registered family (TextKNN, DropoutNet: 7 tests each; the three
+decay contrasts: 21 tests). TRIP-decay: TRIP with decayed instead of windowed counts. DropoutNet + pop is uncalibrated, as registered (calibrated variant, original grid: Table~\ref{tab:secx}).
+The half-life grid of the decay variants (7--365 days) is unchanged.}
+\label{tab:base}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{l c cl cl cll l}
+\toprule
+ & & \multicolumn{2}{c}{TextKNN + pop} & \multicolumn{2}{c}{DropoutNet + pop} & \multicolumn{3}{c}{DecayPop} & TRIP-decay \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-10}
+Category & \textbf{TRIP} & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ & $-$WindowPop & $\Delta$ \\
+\midrule
+\AAtabBase
+\bottomrule
+\end{tabular}
+\end{table*}
+
+All baselines in Table~\ref{tab:base} were pre-registered with their tests and
+interpretation rule before they were run. \emph{TextKNN + pop} needs no training:
+the user is the normalized sum of the text embeddings of their history, items are
+scored by cosine similarity, and the score is combined with TRIP's popularity term
+and selection. \emph{DropoutNet + pop} replaces the additive hybrid by a
+DropoutNet-style~\cite{dropoutnet} encoder, an MLP over the concatenated ID and text
+embeddings, trained from scratch with ID dropout 0.5. \emph{DecayPop} ranks by
+exponentially decayed popularity (half-life selected from 7 to 365 days).
+
+Neither TextKNN + pop nor DropoutNet + pop is significantly better than TRIP on any
+category. The margins are uneven, though. TRIP beats TextKNN + pop after correction on
+CDs, Kindle and Sports and on Video Games before correction only (after correction with
+50,000-draw $p$-values; Table~\ref{tab:flip}), but on Movies, Grocery
+and Toys the training-free baseline is not significantly different from TRIP on
+long-absent users; over all reporting users it is $13$ to $31\times10^{-3}$ below TRIP on
+every category (Table~\ref{tab:xall}), as a history-similarity ranking is a poor model of
+recently active users. DropoutNet + pop is worse than TRIP after correction on Video
+Games and CDs and better on no category. As registered, this comparison leaves the
+DropoutNet-style encoder uncalibrated; its registered secondary variant with TRIP's
+calibration (original grid only, Table~\ref{tab:secx}) gains $9.5\times10^{-3}$ on Video
+Games and is then not detectably different from TRIP there ($-1.4$, $[-5.0,+2.2]$),
+while TRIP stays better before correction on CDs, Movies and Grocery. Refreshed every 30 days (Table~\ref{tab:base}), DecayPop is nominally below WindowPop on four
+categories, and decayed counts help only TRIP-decay on Toys. Refreshed every 7 days
+(Table~\ref{tab:decay}), DecayPop is better than WindowPop after Holm correction over
+seven tests on Video Games ($10.1\times10^{-3}$) and CDs ($4.3\times10^{-3}$), contrary to
+our registered expectation; TRIP stays above it on all seven in descriptive comparisons (Video Games by
+$7.9\times10^{-3}$), so our corrected wins are over WindowPop, not over the strongest
+popularity variant tested. With 7-day decayed counts the hybrid itself gains nominally on Toys,
+Video Games and CDs; the text-only model, tested on Video Games and CDs only, has smaller
+point-estimate gains (Table~\ref{tab:decay7}; no interaction test).
+
+\textbf{Content encoders and calibration.} Calibration helps other content encoders
+too (original grid, Table~\ref{tab:form}): on a text-only SASRec it improves
+$\geq\!365$d Hit@10 after correction on CDs ($9.5\times10^{-3}$), Movies and Kindle, on
+our UniSRec-style re-implementation, which lacks UniSRec's cross-domain pre-training, on
+Movies. With calibration and the extended grid (Table~\ref{tab:content}), the text-only
+SASRec is at or above TRIP on long-absent users on six of seven categories and better
+after correction on CDs ($7.8\times10^{-3}$), the only content alternative to beat TRIP
+after correction (our registered rule needed two categories to change TRIP's role), with
+no detected disadvantage elsewhere: for these users the ID part of the hybrid brings no
+detected gain. Retrained with two further seeds (Table~\ref{tab:seeds}), the text-only model is again
+better on CDs (all three seeds), better on Movies in two of three, and with no detected
+difference on Video Games; the CDs advantage holds under all five block bootstraps
+(Table~\ref{tab:blocks2}). Over all reporting users it is better than TRIP on CDs, Kindle and Grocery
+and worse on Video Games and Movies at seed 1 (Table~\ref{tab:xall}), where the hybrid's
+advantage lies in users with gaps $<\!30$ days (Table~\ref{tab:bucket}). In that bucket the
+hybrid is significantly better in two of three seeds on each; the third seed shows a
+significant reversal on Video Games (seed 2) and no difference on Movies (seed 2)
+(Table~\ref{tab:bseeds}); its all-user advantage changes sign on Video
+Games and is not detected on Movies in seeds 2 and 3 (Table~\ref{tab:seeds}). These short-gap and
+all-user contrasts are confounded with training length: on Video Games the text-only backbone was
+stopped at epoch 8 with epoch 3 selected in seeds 1 and 3 and trained for 21 epochs in seed 2,
+the seed in which it wins (Appendix~\ref{app:train}).
+
+\textbf{Form of the popularity score.} Dropping the logarithm ($z(c)$) costs after
+correction on Kindle, Toys and Sports: there and on Grocery the selection then sets both
+weights to zero, so the variant equals TRIP without popularity; dropping the per-window standardization
+($\log(1+c)$) is better before correction on CDs, Movies and Kindle (by at most
+$2.1\times10^{-3}$) and not significantly different after correction
+(Table~\ref{tab:form}).
+
+\subsection{Blind confirmation on four unseen categories}
+\label{sec:blind}
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered blind confirmations on four categories whose data were opened
+only after the method, the original grids and the selection rule were frozen. $\geq\!365$d
+Hit@10 on the reporting users; $\Delta$ columns as in Table~\ref{tab:main}. First block:
+first registration ($^\dagger$: Holm over these 4 tests); second and third blocks: second
+and third registrations, categories chosen by a pre-registered rule for their share of
+new targets ($^\dagger$: Holm over the category's 4 tests, the other two in
+Table~\ref{tab:newabl}). Fourth block: the same four categories with the extended window
+grid, registered later ($^\dagger$: Holm over the 4 tests in each $\Delta$ column). All
+blocks evaluate the hybrid TRIP.}
+\label{tab:blind}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lr ccccc ll}
+\toprule
+Category & $n$ & ID bb. & WindowPop & ID+pop & no pop. & \textbf{TRIP} & $\Delta$ vs ID bb. & $\Delta$ vs WindowPop \\
+\midrule
+\YtabNewcat
+\midrule
+\ZtabXBcat
+\midrule
+\ZtabYcat
+\midrule
+\multicolumn{9}{l}{\emph{Extended window grid (7--180 days), registered later; selection rule otherwise unchanged}} \\
+\ZtabZblind
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The design decisions disclosed in Section~\ref{sec:discussion} were made on the seven
+categories above. We therefore ran three pre-registered confirmations on Amazon-2018
+categories that played no role in the design. In each, preprocessing, text encoding,
+training, the grids and the selection rule were frozen (the same code, verified by
+hash), each category was run once, and the verdict rule was fixed in advance: TRIP
+is confirmed if it is better than both the ID-only backbone and WindowPop after Holm
+correction. The registration texts, script hashes, data checksums and run logs are in
+the supplementary archive (Appendix~\ref{app:repro}).
+
+The first registration named Office Products and Pet Supplies before their data were
+read; it was written to our version-controlled research log but not externally
+time-stamped. Both confirm (Table~\ref{tab:blind}): TRIP improves the ID-only
+backbone by $31\%$ and $41\%$ and WindowPop by $17.2$ and $16.1\times10^{-3}$. Both
+have few new targets (12\% and 5\%), so they test the popularity component more than
+the content pathway. The second registration, committed with a timestamp to a hosted (private)
+repository before any candidate was examined, therefore fixed a rule instead of a category:
+among eight unused Amazon-2018 categories, take the one whose $\geq\!365$d
+selection-half users most often return to a new item (computed from the data alone,
+without training anything). The rule selected Cell Phones \& Accessories (34\% new
+targets; the others 5.8--21.2\%; Table~\ref{tab:cand}), and added two tests on the content pathway, TRIP
+against ID+pop (no text) and against the uncalibrated hybrid. All four tests confirm
+after Holm correction: TRIP improves the ID-only backbone by $126\%$ and WindowPop by
+$12.7\times10^{-3}$, text adds $5.0\times10^{-3}$ and calibration $3.3\times10^{-3}$
+(Table~\ref{tab:newabl}); block-bootstrap intervals agree (Table~\ref{tab:cluster}).
+On its new targets (Table~\ref{tab:subgroup}) TRIP
+reaches $0.0253$, against $0.0040$ without calibration and at most $0.0028$ for any
+system lacking text or return-time popularity; on seen targets ID+pop is better than TRIP ($0.0388$ against $0.0336$),
+so TRIP gives up part of the seen-target accuracy for the new items.
+
+The third registration took the category with the next highest share of new targets,
+Electronics (21\%; 61,338 reporting users), with the same frozen code and rule, committed
+to a public repository before its item metadata were downloaded; its interaction data
+had been used only for the two selection statistics. TRIP improves the ID-only
+backbone by $92\%$ and WindowPop by $1.8\times10^{-3}$ (both confirmed), but the text component is \emph{not} confirmed (TRIP minus ID+pop
+$+0.7\times10^{-3}$, $p_{\text{Holm}}{=}0.078$; we had predicted confirmation) and
+calibration is inconclusive: on its new targets every system is near zero
+(TRIP $0.0020$; Table~\ref{tab:subgroup}). A post-hoc descriptive diagnosis (Table~\ref{tab:diag})
+finds a pool of new items (no interactions before $T$) 2.8 times that of Cell Phones but text retrieval as far above chance
+(11 against 10 times; 0.0261 against 0.0343 with both pools subsampled to 2,092 items),
+new targets rarely popular at return (2.9\% against 8.2\% in the top-100) and no more
+near-duplicates. These measures do not support attributing the failure to uniformly
+poorer text; pool size, retrieval difficulty and popularity coverage differ, and a high
+share of new targets alone does not ensure a content benefit. On the
+extended grid TRIP also beats both on all four blind categories (Table~\ref{tab:blind}, bottom).
+Evaluated afterwards (not blind), TRIP-text beats both on all four after correction, and is
+below the hybrid on Pet Supplies and above it on Cell Phones (Table~\ref{tab:blindtext}).
+
+\subsection{A second backbone: GRU4Rec}
+\label{sec:gru}
+
+
+
+With GRU4Rec~\cite{gru4rec} as the backbone, trained and selected in exactly the same
+way (Table~\ref{tab:gru}), TRIP improves the ID-only GRU4Rec ($+50\%$ to $+911\%$) and
+WindowPop on all seven categories after Holm correction, and is at or above TRIP on
+SASRec on five. Removing the popularity term costs on six categories after correction
+(all but Grocery); removing text costs on six after correction, against three with
+SASRec (both on the original grid): the ID-only GRU4Rec is a weaker model of these users, and text compensates
+for more of it.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\textbf{What TRIP buys.} For long-absent users the catalog has changed. TRIP makes new
+items representable (text), puts them on a usable scale (calibration), and leans on
+what is popular at the moment of return. The last part carries most of the gain. Text
+and calibration had effects confirmed after correction on some categories with many new
+items (Cell Phones, not Electronics; we have no rule that predicts which). On the weaker
+GRU4Rec backbone text was confirmed too; calibration was not ablated there
+(Section~\ref{sec:gru}). What the content
+pathway needs is modest: for long-absent users a calibrated text-only backbone, our
+recommended starting point, has no detected disadvantage against the hybrid on the seven
+development categories and is better on CDs in all three seeds, but loses to it on Pet
+Supplies, robustly to temporal clustering (Table~\ref{tab:blocks2}), and even training-free text retrieval comes close
+on some categories (Section~\ref{sec:content}). The gap enters through a single
+threshold: on the seven main categories users with gaps $\geq\!30$ days get a
+larger popularity weight than recently active users (none on four); on Cell Phones, and
+on Electronics with the extended grid, the two weights are equal. Finer gap buckets, which the
+gap-gated plugin and our earlier per-bucket weights assume, show no gain.
+
+\textbf{Limitations and disclosure.} Four design decisions were made after
+seeing reporting-half results: the popularity term was added after WindowPop beat
+our earlier content-based variant on two categories; the window length and
+calibration multiple were made selectable after a sensitivity analysis on the
+reporting half showed that the values fixed in advance (90 days, $s{=}1$) were not
+optimal; the per-bucket weights were reduced to two after the selected weights
+turned out flat beyond 30 days; and the 7- and 14-day windows were added after an
+exploration (Section~\ref{sec:main}). The values themselves are always selected on the
+selection half from grids fixed in advance, but the decisions were not blind. The
+blind confirmations (Section~\ref{sec:blind}), on categories that played no role in
+them, are our answer to this.
+
+\textbf{Statistical caveats.} Subgroup, robustness and descriptive comparisons outside the stated families are
+not corrected for multiplicity (Table~\ref{tab:mult} lists all families). Users returning in the same window share popularity counts. Under five block
+bootstraps (14, 30, 60 and 90 days, and 30 days with the origin shifted by 15 days)
+Movies' advantage over WindowPop on the extended grid is never significant (exact
+paired McNemar $p{=}0.042$ over users), and on the original grid it is significant
+under three of the five; with 13 to 76 blocks for Movies (8 to 102 across all
+block analyses) these intervals are themselves approximate (Table~\ref{tab:pvals}).
+Intervals are conditional on the trained and selected systems; seeds and cuts re-use
+overlapping populations, so they are not independent replications. Under block
+resampling, TRIP-text's advantage over WindowPop on Movies and TRIP's over DecayPop7 on
+Video Games and Movies are not significant (Table~\ref{tab:blocks2}). Several registered
+expectations of stages AB, AC and AD failed; Appendix~\ref{app:expect} lists them.
+
+\textbf{Training, selection and scope.} The
+text-only backbone had not converged when training ended (25-epoch cap reached in 7 of 17
+runs, 6 with the last epoch selected), so TRIP-text's numbers are lower bounds in training
+length and its contrasts with the hybrid mix representation and training length. Selected
+values often lie on a grid boundary: WindowPop takes the shortest window (7 days) on six of
+the seven categories and TRIP on four, TRIP the largest multiple ($s{=}2$) on three and the
+smallest positive $w_{\text{long}}$ on four; windows are fixed blocks, so counts lag the
+return by up to $L$ days, and shorter or sliding windows were not tried
+(Appendix~\ref{app:train}). Both halves cover the same period: hyperparameters are selected
+on contemporaneous, not past, users. The ID dropout rate (0.3) was not tuned; rates 0.1 and 0.5 change
+$\geq\!365$d Hit@10 by at most $3.6\times10^{-3}$ (nominally significant for 0.1 on Grocery and Sports, in opposite directions; Table~\ref{tab:dropout}). We use
+two backbones and one text encoder, select on Hit@10, and our UniSRec-style baseline
+lacks pre-training. Our reconstruction follows the released artifact of the original
+plugin~\cite{deltagate}, whose claim-bearing pipeline is not public; we make no claim
+about the authors' unreleased pipeline.
+
+\section{Conclusion}
+\label{sec:conclusion}
+The evaluated ID-only models without a popularity term obtained no hits on the new items
+that long-absent users choose, and recent popularity is a strong signal. TRIP represents items by text
+(and ID), calibrates unseen items, and adds return-time popularity. It improves Hit@10 for users absent $\geq\!365$ days over the ID-only backbone and a
+strong popularity baseline on all seven categories (across seeds and cuts on the original
+grid, except against popularity on Movies and the backbone on Grocery), and
+pre-registered blind tests on four further categories confirm both gains. For these users
+we recommend a calibrated text-only backbone with the popularity term as a starting
+point: on the seven development categories it is never detectably worse than the hybrid
+and better on CDs in all three seeds, but afterwards it loses on Pet Supplies.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Additional tables}
+
+\paragraph{The gated prior in detail.}\label{app:gated}
+The original plugin's zero prior does not significantly improve the ID-only
+backbone on any category (Table~\ref{tab:gate}); on CDs, Grocery and Toys its
+per-user $\geq\!365$d hits are identical to the backbone's. In a preliminary
+leave-one-out study on Video Games the trained gate saturated at $g\!\approx\!1$ in
+every gap bucket, so the prior receives no weight. An informative prior --- the pooled
+representation of the items popular in the window before return --- helps after
+correction only without the popularity term (static prior on Kindle; return-time
+prior on the hybrid backbone on Video Games, $+0.0056$, and CDs, $+0.0034$). With the
+score-level popularity term present (last column of Table~\ref{tab:ablorig}), adding
+the gated prior improves no category, even before correction (at most
+$1.4\times10^{-3}$), and hurts Grocery before correction only ($1.8\times10^{-3}$).
+Under the earlier per-bucket weights it helped Video Games before correction
+($6.2\times10^{-3}$; Table~\ref{tab:perbucket}), by letting the weight for
+$\geq\!365$d users drop alone, an adjustment two weights do not allow. Because the
+effect never survives correction and changes sign across categories, TRIP does not
+include it; whether a gate trained jointly with the popularity term helps remains
+open.
+
+\paragraph{Reproducibility and the boundary of the protocol.}\label{app:repro}
+The supplementary archive \texttt{trip-supplement.tar.gz} (85\,MB; SHA-256 below)
+contains every pre-registration (stages R to AE-0, in the original wording, anonymized,
+with an English guide mapping stages to tables) and the blind-confirmation manifest; the
+code frozen for the blind confirmations, without the Git metadata of the local clone it
+was taken from (a list of the SHA-256 of every member of the original snapshot, whose
+hash the manifest records, shows that all other files are unchanged), and the later code
+with all patches; all run logs and scripts, with execution endpoints (instance numbers,
+host names, ports) and local paths replaced; per-stage results; the per-user outcomes
+behind every table (Hit@10 of every system at its selected configuration, target ranks
+for the other metrics, return times and the block origin for the block bootstraps, and
+the per-user quantities of the Electronics diagnosis); the selection grids of every
+selected configuration; the table bodies as printed; and a per-file SHA-256 manifest.
+Its script \texttt{verify\_archive.py} checks the table bodies against these files
+alone. Each table must have its expected rows and columns, and each printed number must
+be recomputed or declared unchecked with its source (only the data statistics from the
+training logs). Hyperparameters and counts must match exactly, other numbers at the
+printed precision; with \texttt{-{}-ci} also every interval, bold mark, star and Holm
+dagger, each declared Holm family being recomputed, and Table~\ref{tab:mult} must declare
+these families. Re-applying the selection rule to the grids of TRIP, TRIP-text and
+WindowPop must reproduce their exported outcomes (the other systems' grids are not
+included). Numbers in the running text, captions and Figure~\ref{fig:main} are not
+checked, except three Holm and ordering statements; a second script, \texttt{prose\_checks.py}, re-derives the statements of the next paragraph.
+SHA-256 of the archive:
+\par\noindent{\footnotesize\texttt{3272fb0e72dc56f84df564388a01ddd4\\ca5424c3a61aee3a381adc357ae4f86b}\par}
+Preprocessing reads each category's raw 5-core file, keeps users in order of first
+appearance, sorts each user's interactions by their day-resolution timestamp with a
+stable sort (same-day interactions keep file order) and drops users with fewer than five
+interactions. Within each category the post-$T$ test samples are taken in this order
+and assigned alternately to the selection (even, zero-based positions) and reporting
+half (odd positions); the SHA-256 hashes of both ordered user-ID lists are in the archive. Model ranks count only items with a strictly higher score, so score ties go in
+the target's favour; Hit@10 uses the top-10 of the scores, so the two can differ
+when scores tie at the cutoff (also for Hit@5, Hit@20 and NDCG), and popularity ranks
+break count ties by item index, i.e.\ by ascending product identifier, which favours older items (on the original grid, WindowPop's Hit@10 for the seven development categories instead takes the ten most frequent items in counter order, ties by first occurrence in the sample list). On Video Games and Movies the top-10 and rank-based Hit@10
+of TRIP agree for every long-absent user, and breaking ties against the target changes
+TRIP by at most one hit (Table~\ref{tab:ties}); we did not measure other categories or
+metrics. Popularity windows start at the earliest training
+interaction; they count the targets of all training samples (every user's second to second-to-last
+interaction), after $T$ as well as before (Section~\ref{sec:protocol}). This excludes each
+user's first and last interaction even when these precede another user's return, so the
+counted stream is thinner than a production interaction log. Counting the full stream of
+the raw files instead, or breaking all ties against the target, leaves TRIP's advantage
+over WindowPop significant on Video Games and Movies (Table~\ref{tab:ties}). Breaking ties against the target favours TRIP; the other direction is Table~\ref{tab:tiesym} (stage AE-0, registered before it was computed). The index rule gives WindowPop slightly less than random tie-breaking would on ten of the eleven categories; under random tie-breaking TRIP's advantage survives correction everywhere except on Movies, and under the optimistic rule, which is the rule applied to model ranks but an upper bound for integer counts, WindowPop exceeds TRIP on Video Games and Movies and is not detectably different on CDs, Toys, Cell Phones and Electronics. Other metrics and the original grid were not re-examined. The
+candidate set is the whole 5-core catalog of the full period, as in the original work;
+items without any interaction before a user's return are therefore candidates, but they
+make up only 0.1--0.4\% of the catalog at the median return time (at most 1.9\% on
+average; an upper bound, since an item's first appearance is dated by the target time of
+the earliest sample that contains it, which is at or after the actual interaction), and
+they have zero popularity. We do not bound their effect on the
+rankings beyond this share. Item metadata are treated as available at
+serving time. Re-running a configuration on another GPU changed a $\geq\!365$d Hit@10 by
+up to about $0.0004$.
+
+\paragraph{Training length and grid boundaries.}\label{app:train}
+All backbones are trained for at most 25 epochs with patience 5 on the mean selection-half
+Hit@10 of the gap buckets of $\geq\!30$ days. The ID-only SASRec stopped after 8--11 epochs
+on all eleven categories (selected epoch 3--6) and the ID-only GRU4Rec after 7--10; the
+hybrid SASRec stopped after 7--14 (selected epoch 2--9), except on Kindle, where it ran to
+the cap (selected epoch 23). The text-only SASRec behind TRIP-text learns more slowly and
+reached the cap in 7 of its 17 runs --- CDs, Movies, Kindle and Grocery at seed 1, CDs and
+Movies at seed 2, and Electronics --- in six of them with the last epoch selected. On Video
+Games it was stopped at epoch 8 with epoch 3 selected at seeds 1 and 3 (an early peak not
+exceeded within the patience) and trained for 21 epochs (epoch 16 selected) at seed 2.
+Contrasts between TRIP and TRIP-text therefore mix representation and training length; on
+Video Games the hybrid's advantage among users with gaps $<\!30$ days appears in exactly
+the two seeds with the short text-only run (Table~\ref{tab:bseeds}). Because checkpoints
+are selected for gaps $\geq\!30$ days, accuracy for gaps $<\!30$ days is not at its
+maximum: for the ID-only SASRec the selection-half Hit@10 of those users at the selected
+epoch is up to 22\% (Video Games) below its maximum over the run. The released commands of
+the original work allow 200 epochs.
+
+On the extended grid and the seven development categories, WindowPop selects the shortest
+window (7 days) on six (eight of all eleven) and TRIP on four; TRIP selects the largest
+calibration multiple ($s{=}2$) on Video Games, CDs and Movies and the smallest positive
+$w_{\text{long}}$ ($0.25$) on four. With $s{=}2$ cold items get twice the mean norm of warm
+ones: where calibration matters it acts as a boost, not an alignment. Windows are fixed
+blocks, so the counted window ends between 0 and $L$ days before the return and $L$ sets
+both the length and the freshness of the counts; windows shorter than 7 days and sliding
+windows were not evaluated, and WindowPop's $\geq\!365$d Hit@10 mostly rises as the window
+shrinks (Video Games: $0.0227$, $0.0443$, $0.0466$, $0.0578$, $0.0645$, $0.0690$ from 180 to
+7 days). As a post-hoc check inside the grid, WindowPop at the window that is best for the
+$\geq\!365$d reporting users (an oracle) stays below TRIP on all eleven categories with
+intervals excluding zero (smallest margins, $10^{-3}$: Electronics $+1.6$ $[+0.6,+2.7]$,
+Movies $+2.1$ $[+0.2,+4.1]$, Toys $+2.3$ $[+0.7,+4.0]$). These statements are not registered
+analyses; \texttt{prose\_checks.py} in the archive reproduces them.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figs/fig_z_main.pdf}
+\caption{Extended grid: $\geq\!365$d Hit@10 (95\% bootstrap intervals) of TRIP, the non-personalized
+WindowPop and the ID-only backbone.}
+\label{fig:main}
+\end{figure*}
+\label{app:tables}
+Table~\ref{tab:all} reports Hit@10 over all reporting users,
+Table~\ref{tab:weights} the serving-time hyperparameters selected on the selection half,
+Table~\ref{tab:gate} the gated-prior contrasts without the popularity term,
+Table~\ref{tab:perbucket} the earlier per-bucket form of the popularity weights,
+Table~\ref{tab:metrics} other metrics, Table~\ref{tab:calib} calibration variants,
+Table~\ref{tab:dropout} the ID dropout rate, Table~\ref{tab:newabl} the selected
+hyperparameters and ablations of the blind categories,
+Table~\ref{tab:cluster} block-bootstrap intervals for the main comparisons,
+Table~\ref{tab:content} the text-only and UniSRec-style encoders, and
+Table~\ref{tab:form} variants of the popularity score and calibration of those
+encoders, Table~\ref{tab:xall} the further content baselines over all reporting users,
+Table~\ref{tab:cand} the candidates of the second blind confirmation, and
+Table~\ref{tab:counts} raw hit counts.
+
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid (extended grid: Table~\ref{tab:hyp}). Serving-time hyperparameters selected on the selection half: TRIP's window
+$L$ (days), calibration multiple $s$ and popularity weights for users returning
+with gaps $<\!30$ and $\geq\!30$ days, and WindowPop's window.}
+\label{tab:weights}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc c}
+\toprule
+ & \multicolumn{4}{c}{TRIP} & WinPop \\
+\cmidrule(lr){2-5}
+Category & $L$ & $s$ & $w_{\text{short}}$ & $w_{\text{long}}$ & $L$ \\
+\midrule
+\XtabHyper
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Hit@10 over all reporting users (all gap buckets). ``single $w$'': TRIP with
+$w_{\text{long}}$ also used for users with gaps $<\!30$ days; $\Delta$: TRIP minus
+single $w$ ($10^{-3}$, paired 95\% interval; bold: excludes zero).}
+\label{tab:all}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccl}
+\toprule
+Category & ID bb. & WinPop & no pop. & single $w$ & TRIP & $\Delta$ \\
+\midrule
+\XtabAll
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table*}[t]
+\centering
+\caption{Gated-prior contrasts without the popularity term ($\geq\!365$d Hit@10, units
+of $10^{-3}$, paired 95\% intervals; bold: interval excludes zero; $^\dagger$: Holm over
+these 28 tests). ID-only backbone with the zero prior (DG-zero), the static and the
+return-time gated prior, each minus the ID-only backbone; and the return-time gated
+prior on the hybrid backbone with calibration minus that backbone (``hybrid''; its
+Hit@10 in the last column).}
+\label{tab:gate}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
+\toprule
+Category & DG-zero & ID static & ID return-time & hybrid return-time & Hit@10 \\
+\midrule
+\VtabGate
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Earlier form of TRIP with one popularity weight per gap bucket (all values
+selected on the selection half in the same way), and the gated prior added to it.
+$\geq\!365$d Hit@10; $\Delta$: per-bucket TRIP minus per-bucket TRIP with the gated
+prior ($10^{-3}$, paired 95\% interval; bold: excludes zero). On Grocery the
+per-bucket form selects $s{=}1$, so its gated run uses $s{=}1$.}
+\label{tab:perbucket}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcc ccccc ccl}
+\toprule
+ & & & \multicolumn{5}{c}{weight per gap bucket} & & & \\
+\cmidrule(lr){4-8}
+Category & $L$ & $s$ & $<$30d & 30--90d & 90--180d & 180--365d & $\geq$365d & per-bucket & + gated & $\Delta$ \\
+\midrule
+\XtabPerbucket
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Other metrics at the hyperparameters selected for Hit@10 ($\geq\!365$d
+reporting users). Each cell: TRIP's value, then TRIP minus the ID-only backbone /
+minus WindowPop in $10^{-3}$ (bold: paired 95\% interval excludes zero). WindowPop
+ranks break count ties by item index.}
+\label{tab:metrics}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l cccc}
+\toprule
+Category & Hit@5 & Hit@20 & NDCG@10 & NDCG@20 \\
+\midrule
+\YtabMetrics
+\ZtabXBmet
+\ZtabYmet
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Calibration variants ($\geq\!365$d Hit@10). Selected multiples in
+parentheses; window and weights are re-selected for each variant. ``Oracle'' selects
+$s$ on the reporting half (an upper bound, not a method). $\Delta$: TRIP minus the
+variant ($10^{-3}$, paired 95\% interval; bold: excludes zero).}
+\label{tab:calib}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccccc lll}
+\toprule
+Category & none & mean, $s{=}1$ & median $\times s$ & TRIP (mean $\times s$) & oracle & $\Delta$ none & $\Delta$ $s{=}1$ & $\Delta$ median \\
+\midrule
+\YtabCalib
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. ID dropout rate of the hybrid backbone ($\geq\!365$d Hit@10, each with its own
+selected window, multiple and weights). $\Delta$: rate 0.3 minus the other rate
+($10^{-3}$); last column: the rate the selection half would choose.}
+\label{tab:dropout}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{l ccc ll c}
+\toprule
+Category & 0.1 & 0.3 & 0.5 & $\Delta$ 0.1 & $\Delta$ 0.5 & sel. \\
+\midrule
+\YtabDropout
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Blind categories: selected hyperparameters and ablations (TRIP minus the
+variant, $10^{-3}$). Office and Pet: secondary tests, $^\dagger$ Holm over these 8.
+Cell Phones and Electronics: ``no text'' and ``no calibration'' are pre-registered primary tests
+($^\dagger$ Holm over the category's 4 tests with Table~\ref{tab:blind}); the last two columns
+are descriptive.}
+\label{tab:newabl}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccccc llll}
+\toprule
+Category & $L$ & $s$ & $w_{\text{short}}$ & $w_{\text{long}}$ & WinPop $L$ & no text & no calibration & no popularity & static popularity \\
+\midrule
+\YtabNewabl
+\midrule
+\ZtabXBabl
+\midrule
+\ZtabYabl
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. $\geq\!365$d Hit@10 difference of TRIP from the ID-only backbone and from
+WindowPop ($\times10^{-3}$) with 95\% intervals from a bootstrap that resamples blocks
+of return time (30 or 90 days) instead of users; $k$ is the number of blocks. Bold: the
+interval excludes zero; $^\dagger$: Holm-adjusted $p<0.05$ within the 14 main tests or
+the 4 tests of the first blind registration (Office, Pet), of the second (Cell
+Phones) or of the third (Electronics), separately for each block length. The last four rows are the blind
+categories.}
+\label{tab:cluster}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc cc cc}
+\toprule
+ & & & \multicolumn{2}{c}{vs ID-only backbone} & \multicolumn{2}{c}{vs WindowPop} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Category & $k_{30}$ & $k_{90}$ & 30-day blocks & 90-day blocks & 30-day blocks & 90-day blocks \\
+\midrule
+\YtabCluster
+\ZtabXBclu
+\ZtabYclu
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Content-based alternatives to the hybrid representation on the extended window
+grid, each calibrated and with the same return-time popularity term and selection (the text-only SASRec is TRIP-text).
+$\geq\!365$d Hit@10 and Hit@10 over all reporting users (``all''); $\Delta$: TRIP minus
+the alternative on $\geq\!365$d users ($10^{-3}$, paired 95\% interval; bold: excludes
+zero; $^\dagger$: Holm within each alternative, 7 tests). The UniSRec-style encoder is
+our re-implementation trained on the pre-$T$ data only. Uncalibrated versions (original
+grid): Table~\ref{tab:form}.}
+\label{tab:content}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l cc ccc cc}
+\toprule
+ & \multicolumn{2}{c}{TRIP} & \multicolumn{3}{c}{text-only SASRec + cal.\ + pop} & \multicolumn{2}{c}{UniSRec-style + cal.\ + pop} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Category & $\geq\!365$d & all & $\geq\!365$d & $\Delta$ & all & $\geq\!365$d & $\Delta$ \\
+\midrule
+\AAtabContent
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid. Variants of the popularity score and calibration of other content encoders
+($\geq\!365$d, $10^{-3}$, paired 95\% intervals; bold: excludes zero; $^\dagger$: Holm
+within the pre-registered family: the three decay contrasts over seven categories, 21
+tests; the two calibration effects, 14 tests; the two score forms, 14 tests). TRIP minus TRIP-decay (decayed counts), minus the
+score without the logarithm ($z(c)$) and minus the score without per-window
+standardization ($\log(1+c)$); for the text-only SASRec and the UniSRec-style
+encoder, the variant with calibration minus the one without (both with the
+popularity term); and TRIP minus the calibrated text-only SASRec (no correction).}
+\label{tab:form}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{l lll lcl l}
+\toprule
+ & \multicolumn{3}{c}{TRIP minus} & \multicolumn{3}{c}{text-only SASRec} & UniSRec-style \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Category & TRIP-decay & $z(c)$ & $\log(1+c)$ & +cal.\ $-$ no cal. & Hit@10 (+cal.) & TRIP $-$ & +cal.\ $-$ no cal. \\
+\midrule
+\ZtabForm
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Original window grid. Registered secondary contrasts of the further baselines not
+shown elsewhere ($\geq\!365$d Hit@10; $\Delta$ in $10^{-3}$, paired 95\% interval, no
+correction; bold: excludes zero): the popularity term added to TextKNN and to the
+DropoutNet-style encoder; TRIP's calibration added to the DropoutNet-style encoder (its
+Hit@10 and the difference); and TRIP minus the calibrated DropoutNet-style and
+UniSRec-style encoders, both with the popularity term.}
+\label{tab:secx}
+\footnotesize
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{+pop $-$ no pop} & \multicolumn{2}{c}{DropoutNet-style + cal.\ + pop} & \multicolumn{2}{c}{TRIP minus (+ cal.\ + pop)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Category & TextKNN & DropoutNet & Hit@10 & cal.\ $-$ no cal. & DropoutNet & UniSRec \\
+\midrule
+\XtabSec
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\caption{Extended window grid: Hit@10 over all reporting users (any gap) of TRIP and of
+the ID-only backbone, WindowPop, ID+pop, TextKNN + pop and the calibrated text-only
+SASRec + pop (TRIP-text); $\Delta$: TRIP minus the system ($10^{-3}$; bold: the paired 95\% interval
+excludes zero; no correction).}
+\label{tab:xall}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c cl cl cl cl cl}
+\toprule
+ & & \multicolumn{2}{c}{ID bb.} & \multicolumn{2}{c}{WindowPop} & \multicolumn{2}{c}{ID+pop} & \multicolumn{2}{c}{TextKNN + pop} & \multicolumn{2}{c}{text-only + cal.\ + pop} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Category & TRIP & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ & Hit@10 & $\Delta$ \\
+\midrule
+\AAtabAll
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Candidates of the second blind confirmation (unused Amazon-2018 5-core
+categories): number of $\geq\!365$d users in the selection half and the share of them
+whose target has no interaction before $T$, computed from the data alone. The
+pre-registered rule takes the highest share among candidates with at least 1{,}500
+such users.}
+\label{tab:cand}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Category & $\geq\!365$d users & new targets \\
+\midrule
+\ZtabXBcand
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Original window grid (30--180 days, fixed before the main runs): the main
+comparison of Table~\ref{tab:main} with WindowPop, ID+pop and TRIP restricted to it.
+Columns as in Table~\ref{tab:main} but with GlobalPop and without the text-only column;
+$^\dagger$: Holm over the 14 tests of both
+$\Delta$ columns jointly, the family registered for this grid.}
+\label{tab:mainorig}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{l cccc cc c ll}
+\toprule
+ & \multicolumn{4}{c}{baselines} & \multicolumn{2}{c}{partial TRIP} & & & \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Category & ID bb. & DG-zero & GlobalPop & WindowPop & ID+pop & no pop. & \textbf{TRIP} & $\Delta$ vs ID bb. & $\Delta$ vs WindowPop \\
+\midrule
+\XtabMain
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Original window grid (30--180 days), ablations: $\Delta$ $\geq\!365$d Hit@10 of TRIP minus each variant, in units
+of $10^{-3}$, with paired 95\% bootstrap intervals. Positive means the removed or
+replaced component helps; in the last column, positive means that \emph{adding} the
+gated prior hurts. Bold: the interval excludes zero; $^\dagger$: significant after
+Holm correction over all 42 tests. Every variant except ``+ gated prior'' selects its window, calibration
+multiple (where it has one) and weights on the selection half in the same way as
+TRIP; the gated prior is added at TRIP's selected window and multiple and re-selects only the weights.}
+\label{tab:ablorig}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l cccccc}
+\toprule
+Category & no text & no calibration & no popularity & static popularity & per-bucket weights & + gated prior \\
+\midrule
+\XtabAblation
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{TRIP on a GRU4Rec backbone (same data, protocol and selection rule;
+$\geq\!365$d Hit@10). ``TRIP (SASRec)'' repeats Table~\ref{tab:mainorig} (original grid). $\Delta$ columns
+in $10^{-3}$ (bold: paired 95\% interval excludes zero; $^\dagger$: Holm over the 14
+tests in the two comparison columns, and separately over the 14 ablation tests);
+relative gain over the ID-only GRU4Rec in parentheses.}
+\label{tab:gru}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{l cccc c ll ll}
+\toprule
+ & \multicolumn{4}{c}{GRU4Rec} & & & & \multicolumn{2}{c}{TRIP minus} \\
+\cmidrule(lr){2-5}\cmidrule(lr){9-10}
+Category & ID & ID+pop & no pop. & \textbf{TRIP} & TRIP (SASRec) & $\Delta$ vs ID & $\Delta$ vs WindowPop & no text & no popularity \\
+\midrule
+\YtabGru
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Selected window $L$ (days) and $\geq\!365$d Hit@10 on the original grid
+(30--180 days) and the extended grid (7--180 days) for WindowPop and TRIP. Last column:
+TRIP on the extended minus the original grid ($10^{-3}$, paired 95\% interval;
+descriptive). On Toys the selection objective (mean selection-half Hit@10 over the
+buckets of $\geq\!30$ days) is 0.01537 at 14 days and 0.01527 at 60 days, the original
+choice; on the reporting half the 14-day configuration is lower (0.0060 against 0.0082).}
+\label{tab:grid}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l cc cc cc cc l}
+\toprule
+ & \multicolumn{2}{c}{WindowPop, orig.} & \multicolumn{2}{c}{WindowPop, ext.} & \multicolumn{2}{c}{TRIP, orig.} & \multicolumn{2}{c}{TRIP, ext.} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Category & $L$ & Hit@10 & $L$ & Hit@10 & $L$ & Hit@10 & $L$ & Hit@10 & $\Delta$ ext.$-$orig. \\
+\midrule
+\ZtabZcmp
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended grid (Table~\ref{tab:main} and the bottom block of Table~\ref{tab:blind}):
+TRIP's selected calibration multiple $s$, window $L$ (days) and weights, WindowPop's window,
+the number of $\geq\!365$d reporting users $n$, the number of them with the target in the
+top-10 (Hit@10 $=$ hits$/n$), and TRIP's difference ($10^{-3}$) from the ID-only backbone and
+WindowPop with 95\% intervals from a bootstrap over $k$ blocks of 30 days of return time.
+Bold: the interval excludes zero; $^\dagger$: Holm-adjusted block $p<0.05$ within each column,
+separately for the seven main (top) and four blind categories (bottom).}
+\label{tab:hyp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l cccc c r rrr c ll}
+\toprule
+ & \multicolumn{4}{c}{TRIP} & WinPop & & \multicolumn{3}{c}{hits} & & \multicolumn{2}{c}{30-day blocks} \\
+\cmidrule(lr){2-5}\cmidrule(lr){8-10}\cmidrule(lr){12-13}
+Category & $s$ & $L$ & $w_{\text{short}}$ & $w_{\text{long}}$ & $L$ & $n$ & TRIP & WinPop & ID bb. & $k$ & $\Delta$ vs ID bb. & $\Delta$ vs WindowPop \\
+\midrule
+\ZtabZhyp
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Borderline contrasts ($\geq\!365$d Hit@10, $\Delta$ in $10^{-3}$): unadjusted two-sided
+$p$-values of the exact paired McNemar test, of the user bootstrap with $B{=}5{,}000$
+(as reported elsewhere) and $50{,}000$, and of bootstraps over blocks of return time
+(14, 30, 60 and 90 days from the earliest training interaction, and 30 days with the
+origin shifted by 15 days; number of blocks in parentheses). ext./orig.: extended /
+original window grid. Holm (reg.): the Holm-adjusted user-bootstrap $p$ of the
+registered user-bootstrap test in its own family; the other columns are unadjusted.}
+\label{tab:pvals}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l r c ccc ccccc}
+\toprule
+ & & Holm & & \multicolumn{2}{c}{user bootstrap} & \multicolumn{5}{c}{block bootstrap} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-11}
+Contrast & $\Delta$ & (reg.) & McNemar & $5{,}000$ & $50{,}000$ & 14d & 30d & 30d$+$15 & 60d & 90d \\
+\midrule
+\AAtabP
+\midrule
+\ABtabP
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended grid, TRIP against the calibrated text-only SASRec with the same
+popularity term (TRIP-text), both retrained with three seeds ($\Delta$: TRIP minus text-only,
+$10^{-3}$, paired 95\% interval, no correction; bold: excludes zero). Seeds 2 and 3
+were registered after seed 1 had been seen.}
+\label{tab:seeds}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c cc ll}
+\toprule
+ & & \multicolumn{2}{c}{$\geq\!365$d Hit@10} & & \\
+\cmidrule(lr){3-4}
+Category & seed & TRIP & text-only & $\Delta$, $\geq\!365$d & $\Delta$, all users \\
+\midrule
+\ABtabSeeds
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended grid, seed 1: TRIP minus the calibrated text-only SASRec with the
+popularity term (TRIP-text) by gap bucket of the reporting users ($10^{-3}$, paired 95\% interval,
+no correction; bold: excludes zero).}
+\label{tab:bucket}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccccc}
+\toprule
+Category & $<$30d & 30--90d & 90--180d & 180--365d & $\geq$365d \\
+\midrule
+\ABtabBucket
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Decayed popularity refreshed every 30 or 7 days (half-life selected from 7 to
+365 days; $\geq\!365$d Hit@10). $\Delta$ ($10^{-3}$, paired 95\% interval; bold: excludes
+zero; $^\dagger$ not shown, Holm over the seven DecayPop7 contrasts in the text): DecayPop7
+minus WindowPop (extended grid), TRIP minus DecayPop7 (descriptive), and TRIP minus
+TRIP-decay with 7-day refresh (Movies and Toys only).}
+\label{tab:decay}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccc lll}
+\toprule
+Category & WindowPop & DecayPop30 & DecayPop7 & DecayPop7 $-$ WindowPop & TRIP $-$ DecayPop7 & TRIP $-$ TRIP-decay7 \\
+\midrule
+\ABtabDecay
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Registered expectations that failed.}\label{app:expect}
+Stage AB: decayed popularity with 7-day refresh beats WindowPop on two categories (we
+expected at most one); three borderline contrasts had exact $p$-values of 0.002--0.014
+(expected 0.02--0.10). Stage AC: the Grocery ablation flips under both alternative
+$p$-values (expected no flip); the hybrid's advantage among users with gaps $<\!30$
+days replicates on Movies (expected not); 7-day decay also helps the hybrid on CDs
+(expected no difference); on the blind categories the hybrid is better than TRIP-text on
+Pet Supplies and worse on Cell Phones (expected better on Electronics only). Stage AD:
+the hybrid's advantage on Pet Supplies is robust to all five block bootstraps (expected
+not).
+
+\begin{table*}[t]
+\caption{Registered verdicts that change when the user-bootstrap $p$-values ($B{=}5{,}000$)
+are replaced by exact McNemar or $B{=}50{,}000$ bootstrap $p$-values (drawn as multinomial counts of the discordant users, equivalent to resampling users), with Holm applied
+within the complete registered family (extended-grid main columns, original-grid main
+table, TextKNN, the 35 ablations, and the Electronics confirmation were checked).}
+\label{tab:flip}
+\footnotesize
+\begin{tabular}{l l r ccc}
+\toprule
+Family & Contrast & $\Delta$ & Holm (reg.) & Holm (McNemar) & Holm ($B{=}50{,}000$) \\
+\midrule
+\ACtabFlip
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Inventory of multiplicity corrections. Provenance: \emph{reg.} = family fixed in a
+pre-registration before the corresponding results were computed (\emph{primary},
+\emph{secondary} or \emph{sensitivity} as registered); \emph{added} = correction applied
+afterwards. Tables or columns not listed in the upper block report uncorrected inference
+(middle block) or no tests (bottom block).}
+\label{tab:mult}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l l r l l}
+\toprule
+Analysis & Holm family & Tests & Provenance & Tables \\
+\midrule
+Main comparison, extended grid & $\Delta$ vs WindowPop; $\Delta$ vs ID bb.; both jointly & 7; 7; 14 & reg.\ primary; reg.\ secondary; added & \ref{tab:main} \\
+Main comparison, original grid & both $\Delta$ columns jointly & 14 & reg.\ primary & \ref{tab:mainorig} \\
+Blind confirmations & each registration / category & 4 & reg.\ primary & \ref{tab:blind}, \ref{tab:newabl} \\
+\quad Office and Pet secondary ablations & four ablations $\times$ two categories & 8 & reg.\ secondary & \ref{tab:newabl} \\
+\quad extended grid & $\Delta$ vs WindowPop; $\Delta$ vs ID bb. & 4; 4 & reg.\ primary; reg.\ secondary & \ref{tab:blind} (fourth block) \\
+Ablations & all contrasts & 35; 42 (orig.) & reg.\ secondary & \ref{tab:ablation}, \ref{tab:ablorig} \\
+Further baselines & TextKNN; DropoutNet; the three decay contrasts & 7; 7; 21 & reg.\ secondary & \ref{tab:base} \\
+Content encoders & each alternative & 7 & reg.\ secondary & \ref{tab:content} \\
+Score form, calibration of other encoders & decay; calibration; score form & 21; 14; 14 & reg.\ secondary & \ref{tab:form} (not the TRIP $-$ text-only column) \\
+Gated priors & all contrasts & 28 & added & \ref{tab:gate} \\
+GRU4Rec & comparisons; ablations & 14; 14 & added & \ref{tab:gru} \\
+Block bootstrap, original grid & main 14; each blind registration 4 (per block length) & 14; 4 & added & \ref{tab:cluster} \\
+Block bootstrap, extended grid & each column, main and blind (30-day blocks) & 7; 4 & reg.\ secondary; correction added & \ref{tab:hyp} \\
+TRIP-text on blind categories (post hoc) & each of the two reference columns & 4 & reg.\ secondary & \ref{tab:blindtext} (not its last column) \\
+DecayPop7 vs.\ WindowPop & seven categories & 7 & added & \ref{tab:decay} \\
+Registered user-bootstrap tests in Table~\ref{tab:pvals} & their original families (``Holm (reg.)'' column) & 7, 7, 14, 7, 35, 4 & as above & \ref{tab:pvals} \\
+Alternative $p$-values & six checked families, recomputed & 7, 7, 14, 7, 35, 4 & reg.\ sensitivity & \ref{tab:flip} \\
+Tie rule; full event stream & the 7-test WindowPop family with two results substituted & 7 & reg.\ sensitivity; correction added & \ref{tab:ties} \\
+Count ties of WindowPop in expectation & development; blind categories & 7; 4 & reg.\ sensitivity & \ref{tab:tiesym} (not its last column) \\
+\midrule
+\multicolumn{5}{l}{\emph{Uncorrected inference (95\% intervals or $p$-values):} \ref{tab:robust}, \ref{tab:all}, \ref{tab:perbucket}, \ref{tab:metrics}, \ref{tab:calib}, \ref{tab:dropout}, \ref{tab:grid}, \ref{tab:seeds}, \ref{tab:bucket}, \ref{tab:bseeds}, \ref{tab:decay7}, \ref{tab:blocks2}, \ref{tab:xall}; the TRIP $-$ text-only column of \ref{tab:form}; \ref{tab:secx}; the last column of \ref{tab:blindtext}; TRIP $-$ DecayPop7 and TRIP $-$ TRIP-decay7 in \ref{tab:decay};} \\
+\multicolumn{5}{l}{\quad the no-popularity and static-popularity columns of \ref{tab:newabl} for Cell Phones and Electronics; the unadjusted columns of \ref{tab:pvals}; the last column of \ref{tab:tiesym}.} \\
+\multicolumn{5}{l}{\emph{No tests (descriptive):} \ref{tab:data}, \ref{tab:subgroup}, \ref{tab:weights}, \ref{tab:cand}, \ref{tab:diag}, \ref{tab:counts}.} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended window grid: TRIP minus TRIP-text by gap bucket for three seeds
+($10^{-3}$; bold: paired 95\% interval excludes zero; no correction).}
+\label{tab:bseeds}
+\footnotesize
+\begin{tabular}{l c ccccc}
+\toprule
+Category & seed & $<$30d & 30--90d & 90--180d & 180--365d & $\geq$365d \\
+\midrule
+\ACtabBucketSeeds
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended window grid, seed 1: decayed counts with 7-day refresh inside TRIP and
+TRIP-text on Video Games and CDs ($\geq\!365$d Hit@10; $\Delta$: with minus without, $10^{-3}$, paired 95\% interval, no
+correction; bold: excludes zero). DecayPop7: Table~\ref{tab:decay}.}
+\label{tab:decay7}
+\footnotesize
+\begin{tabular}{l c ccl ccl}
+\toprule
+ & & \multicolumn{3}{c}{TRIP} & \multicolumn{3}{c}{TRIP-text} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Category & DecayPop7 & window & decay7 & $\Delta$ & window & decay7 & $\Delta$ \\
+\midrule
+\ACtabDecay
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended window grid, seed 1: TRIP-text on the four blind categories, evaluated
+after the blind confirmations (not blind). $\geq\!365$d Hit@10; $\Delta$ ($10^{-3}$, paired 95\%
+interval): TRIP-text minus the ID-only backbone and minus WindowPop ($^\dagger$: Holm
+separately within each column over the four categories), and TRIP minus TRIP-text (no
+correction).}
+\label{tab:blindtext}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l r cccc lll}
+\toprule
+Category & $n$ & ID bb. & WindowPop & TRIP & TRIP-text & TRIP-text $-$ ID bb. & TRIP-text $-$ WindowPop & TRIP $-$ TRIP-text \\
+\midrule
+\ACtabBlind
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Video Games and Movies, extended grid: TRIP's $\geq\!365$d Hit@10 with three tie
+rules (top-10 of the scores; ties for the target; ties against it), WindowPop at its
+selected window with ties by item index and against the target (window not re-selected),
+and both re-selected with popularity counted from the full interaction stream of the raw
+5-core files (including each user's first and last interaction; windows cover the whole
+stream, so every counted event precedes the user's return window). $\Delta$: TRIP minus WindowPop ($10^{-3}$, paired 95\% interval;
+$^\dagger$: Holm with the other five categories of the registered family).}
+\label{tab:ties}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l ccc cc l cc l}
+\toprule
+ & \multicolumn{3}{c}{TRIP} & \multicolumn{2}{c}{WindowPop} & & \multicolumn{2}{c}{full stream} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){8-9}
+Category & top-10 & optimistic & pessimistic & index & pessimistic & $\Delta$, pessimistic & TRIP & WindowPop & $\Delta$, full stream \\
+\midrule
+\ACtabTies
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended grid: count ties of WindowPop (stage AE-0, registered after the reviews and before it was computed; window
+re-selected under each rule). ``Tied'': share of $\geq\!365$d reporting users whose target has the same count as the tenth-ranked
+item, so that the tie rule decides the hit. WindowPop's $\geq\!365$d Hit@10 with ties broken by item index (ascending product
+identifier; the rule used elsewhere), in expectation over random tie-breaking, and with every tie resolved for the target
+(optimistic; an upper bound, and the rule applied to model ranks). $\Delta$: TRIP minus WindowPop ($10^{-3}$, paired 95\% interval;
+bold: excludes zero; $^\dagger$: Holm over the seven development or the four blind categories; the optimistic column is not corrected).}
+\label{tab:tiesym}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c ccc c ll}
+\toprule
+ & & \multicolumn{3}{c}{WindowPop} & & \multicolumn{2}{c}{TRIP minus WindowPop} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+Category & tied & index & expected & optimistic & TRIP & expected & optimistic \\
+\midrule
+\AEtabTies
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Extended window grid, seed 1: block-bootstrap sensitivity of comparisons that
+support the TRIP-text recommendation and the comparison with the strongest popularity
+variant ($\geq\!365$d Hit@10, $10^{-3}$, 95\% intervals; bold: excludes zero). Blocks of
+14, 30, 60 and 90 days from the earliest training interaction, and 30 days shifted by 15;
+number of blocks in parentheses.}
+\label{tab:blocks2}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l l l lllll}
+\toprule
+Category & Contrast & users & 14d & 30d & 30d$+$15 & 60d & 90d \\
+\midrule
+\ADtabBlocks
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Post-hoc descriptive diagnosis of the content pathway (Section~\ref{sec:blind}; registered after the
+Electronics result, no tests). $\geq\!365$d reporting users whose target is a new item.
+Pool: items with no interactions before $T$. Text retrieval: rank the pool by cosine
+between the mean text embedding of the user's history and each item; Hit@10 within the
+pool and its ratio to chance ($10/\text{pool}$). Near-dup.: share of targets with another
+new item at cosine $\geq0.9$. Pop.\ top-100: share of targets in the top 100 of
+WindowPop at its selected window. cos: median cosine between history and target, for
+new and for seen targets. Matched pool: text retrieval Hit@10 with every pool subsampled
+to 2,092 items (the smallest; mean of 20 draws, target always kept). Excess: mean cosine
+to the target minus mean cosine to 100 random new items.}
+\label{tab:diag}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l rr c cc cc cc cc}
+\toprule
+ & & & TRIP & \multicolumn{2}{c}{text retrieval} & & & \multicolumn{2}{c}{cos(history, target)} & matched & excess \\
+\cmidrule(lr){5-6}\cmidrule(lr){9-10}
+Category & $n$ & pool & Hit@10 & Hit@10 & vs.\ chance & near-dup. & pop.\ top-100 & new & seen & pool & cos \\
+\midrule
+\ZtabYD
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\caption{Raw counts behind Table~\ref{tab:mainorig} and the original-grid rows of Table~\ref{tab:blind}: number of
+$\geq\!365$d reporting users ($n$) and number of them whose target is in each
+system's top-10 (Hit@10 $=$ hits$/n$).}
+\label{tab:counts}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lr ccccccc}
+\toprule
+Category & $n$ & ID bb. & DG-zero & GlobalPop & WindowPop & ID+pop & no pop. & TRIP \\
+\midrule
+\ZtabCounts
+\midrule
+\ZtabCountsBlind
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\clearpage
+\end{document}

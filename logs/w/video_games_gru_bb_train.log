@@ -1,0 +1,74 @@
+======================================================================
+Training: gru4rec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1440374400; train 387125->270958 (<T), test 55220->31188 (>=T post-cut returners)
+  [val_split] select on val=15,594, report on test=15,594
+  Train: 270,958
+  Test: 15,594
+  Vocab: 17,408
+  Steps/Epoch: 2,116
+
+[2] Creating model...
+  Trainable parameters: 2,327,424
+
+[3] Training for 25 epochs (Warmup steps: 2645)...
+    Step 1000/2116 | Loss: 9.1442 | LR: 3.78e-04
+    Step 2000/2116 | Loss: 8.9495 | LR: 7.56e-04
+  Epoch  1/25 | Loss: 8.9319 | Avg Hit@10: 0.0041
+    PERBUCKET ep1 >365d=0.0028 180-365d=0.0039 90-180d=0.0034 30-90d=0.0064 short=0.0054
+    VALSEL ep1 val_avg=0.0041 test>365d=0.0011
+    Step 1000/2116 | Loss: 8.3017 | LR: 9.91e-04
+    Step 2000/2116 | Loss: 8.1061 | LR: 9.71e-04
+  Epoch  2/25 | Loss: 8.0854 | Avg Hit@10: 0.0096
+    PERBUCKET ep2 >365d=0.0069 180-365d=0.0132 90-180d=0.0096 30-90d=0.0085 short=0.0344
+    VALSEL ep2 val_avg=0.0096 test>365d=0.0056
+    Step 1000/2116 | Loss: 7.4013 | LR: 9.48e-04
+    Step 2000/2116 | Loss: 7.3331 | LR: 9.29e-04
+  Epoch  3/25 | Loss: 7.3286 | Avg Hit@10: 0.0108
+    PERBUCKET ep3 >365d=0.0072 180-365d=0.0137 90-180d=0.0103 30-90d=0.0121 short=0.0476
+    VALSEL ep3 val_avg=0.0108 test>365d=0.0101
+    Step 1000/2116 | Loss: 6.8840 | LR: 9.06e-04
+    Step 2000/2116 | Loss: 6.8814 | LR: 8.86e-04
+  Epoch  4/25 | Loss: 6.8826 | Avg Hit@10: 0.0122
+    PERBUCKET ep4 >365d=0.0078 180-365d=0.0132 90-180d=0.0130 30-90d=0.0149 short=0.0553
+    VALSEL ep4 val_avg=0.0122 test>365d=0.0073
+    Step 1000/2116 | Loss: 6.5584 | LR: 8.64e-04
+    Step 2000/2116 | Loss: 6.5864 | LR: 8.44e-04
+  Epoch  5/25 | Loss: 6.5909 | Avg Hit@10: 0.0101
+    PERBUCKET ep5 >365d=0.0086 180-365d=0.0122 90-180d=0.0089 30-90d=0.0107 short=0.0617
+    Step 1000/2116 | Loss: 6.3045 | LR: 8.22e-04
+    Step 2000/2116 | Loss: 6.3615 | LR: 8.02e-04
+  Epoch  6/25 | Loss: 6.3660 | Avg Hit@10: 0.0107
+    PERBUCKET ep6 >365d=0.0081 180-365d=0.0103 90-180d=0.0130 30-90d=0.0114 short=0.0613
+    Step 1000/2116 | Loss: 6.1268 | LR: 7.80e-04
+    Step 2000/2116 | Loss: 6.1724 | LR: 7.60e-04
+  Epoch  7/25 | Loss: 6.1788 | Avg Hit@10: 0.0106
+    PERBUCKET ep7 >365d=0.0067 180-365d=0.0113 90-180d=0.0130 30-90d=0.0114 short=0.0639
+    Step 1000/2116 | Loss: 5.9491 | LR: 7.38e-04
+    Step 2000/2116 | Loss: 6.0087 | LR: 7.18e-04
+  Epoch  8/25 | Loss: 6.0185 | Avg Hit@10: 0.0097
+    PERBUCKET ep8 >365d=0.0081 180-365d=0.0117 90-180d=0.0089 30-90d=0.0099 short=0.0644
+    Step 1000/2116 | Loss: 5.8084 | LR: 6.96e-04
+    Step 2000/2116 | Loss: 5.8679 | LR: 6.76e-04
+  Epoch  9/25 | Loss: 5.8756 | Avg Hit@10: 0.0112
+    PERBUCKET ep9 >365d=0.0081 180-365d=0.0122 90-180d=0.0130 30-90d=0.0114 short=0.0628
+  Early stopping at epoch 9
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0076       0.0036
+90-180d      0.0089       0.0037
+180-365d     0.0072       0.0041
+>365d        0.0073       0.0034
+short        0.0539       0.0392
+
+Model saved to: ck/video_games_gru_bb.pt

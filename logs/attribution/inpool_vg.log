@@ -1,0 +1,10 @@
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+
+≥365d in/out-of-pool analysis (pool=window p-1 top-200)
+subset        n  bb Hit@10  A2 Hit@10    A2-bb
+in         2417     0.0600     0.1436  +0.0836
+out        8205     0.0217     0.0312  +0.0095
+in-pool frac=0.228; out-pool A2 gain shows generalization beyond the pool
+
+[exited with code 0]

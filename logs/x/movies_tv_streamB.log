@@ -1,0 +1,8 @@
+[03:05] movies_tv eval reg_trip1
+[03:24] movies_tv eval knn1
+[03:28] movies_tv eval textcal1
+[03:58] movies_tv eval unical1
+[04:06] movies_tv eval rawz1
+[04:13] movies_tv eval logn1
+[04:20] movies_tv eval tripdec1
+[04:31] movies_tv X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

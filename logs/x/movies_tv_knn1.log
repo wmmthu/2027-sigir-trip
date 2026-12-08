@@ -1,0 +1,37 @@
+======================================================================
+Training: sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_movies_tv_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_movies_tv_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1446336000; train 2814911->1969809 (<T), test 297498->190172 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=95,086, report on test=95,086
+  Train: 1,969,809
+  Test: 95,086
+  Vocab: 60,175
+  Steps/Epoch: 15,389
+
+[2] Creating model...
+  Trainable parameters: 8,105,728
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+[X1] TextKNN baseline: text (60176, 384)
+[POP] grid [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0] windows [30, 60, 90, 180] scales [1.0] -> /root/x/movies_tv_knn1.npz; rep w=0 >365d hit 0.0063
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0170       0.0066
+90-180d      0.0129       0.0052
+180-365d     0.0085       0.0036
+>365d        0.0063       0.0025
+short        0.0896       0.0430
+
+Model saved to: ck/movies_tv_none.pt

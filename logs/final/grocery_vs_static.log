@@ -1,0 +1,104 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_grocery_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_grocery_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1474934400; train 888833->621970 (<T), test 127478->81857 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/root/DeltaGate/train.py:249: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+  [val_split] select on val=40,929, report on test=40,928
+  Train: 621,970
+  Test: 40,928
+  Vocab: 41,320
+  Steps/Epoch: 4,859
+
+[2] Creating model...
+[PRIOR] popularity prior top-200 frozen, ||=11.314
+  Trainable parameters: 66,176
+
+[3] Training for 15 epochs (Warmup steps: 3644)...
+    Step 1000/4859 | Loss: 8.0311 | LR: 2.74e-04
+    Step 2000/4859 | Loss: 7.5840 | LR: 5.49e-04
+    Step 3000/4859 | Loss: 7.4316 | LR: 8.23e-04
+    Step 4000/4859 | Loss: 7.3538 | LR: 9.95e-04
+  Epoch  1/15 | Loss: 7.3105 | Avg Hit@10: 0.0184
+    PERBUCKET ep1 >365d=0.0168 180-365d=0.0149 90-180d=0.0193 30-90d=0.0227 short=0.1699
+    VALSEL ep1 val_avg=0.0184 test>365d=0.0164
+    Step 1000/4859 | Loss: 7.1204 | LR: 9.68e-04
+    Step 2000/4859 | Loss: 7.1224 | LR: 9.54e-04
+    Step 3000/4859 | Loss: 7.1220 | LR: 9.39e-04
+    Step 4000/4859 | Loss: 7.1158 | LR: 9.25e-04
+  Epoch  2/15 | Loss: 7.1144 | Avg Hit@10: 0.0185
+    PERBUCKET ep2 >365d=0.0168 180-365d=0.0151 90-180d=0.0189 30-90d=0.0231 short=0.1704
+    VALSEL ep2 val_avg=0.0185 test>365d=0.0159
+    Step 1000/4859 | Loss: 7.1009 | LR: 8.98e-04
+    Step 2000/4859 | Loss: 7.1074 | LR: 8.83e-04
+    Step 3000/4859 | Loss: 7.1104 | LR: 8.69e-04
+    Step 4000/4859 | Loss: 7.1086 | LR: 8.54e-04
+  Epoch  3/15 | Loss: 7.1080 | Avg Hit@10: 0.0186
+    PERBUCKET ep3 >365d=0.0172 180-365d=0.0148 90-180d=0.0189 30-90d=0.0235 short=0.1703
+    VALSEL ep3 val_avg=0.0186 test>365d=0.0162
+    Step 1000/4859 | Loss: 7.0967 | LR: 8.28e-04
+    Step 2000/4859 | Loss: 7.0945 | LR: 8.13e-04
+    Step 3000/4859 | Loss: 7.0997 | LR: 7.99e-04
+    Step 4000/4859 | Loss: 7.1013 | LR: 7.84e-04
+  Epoch  4/15 | Loss: 7.1033 | Avg Hit@10: 0.0186
+    PERBUCKET ep4 >365d=0.0174 180-365d=0.0149 90-180d=0.0193 30-90d=0.0227 short=0.1701
+    VALSEL ep4 val_avg=0.0186 test>365d=0.0159
+    Step 1000/4859 | Loss: 7.1057 | LR: 7.57e-04
+    Step 2000/4859 | Loss: 7.1089 | LR: 7.43e-04
+    Step 3000/4859 | Loss: 7.1038 | LR: 7.29e-04
+    Step 4000/4859 | Loss: 7.0996 | LR: 7.14e-04
+  Epoch  5/15 | Loss: 7.1009 | Avg Hit@10: 0.0185
+    PERBUCKET ep5 >365d=0.0173 180-365d=0.0148 90-180d=0.0187 30-90d=0.0231 short=0.1703
+    Step 1000/4859 | Loss: 7.0858 | LR: 6.87e-04
+    Step 2000/4859 | Loss: 7.0955 | LR: 6.73e-04
+    Step 3000/4859 | Loss: 7.0971 | LR: 6.58e-04
+    Step 4000/4859 | Loss: 7.0952 | LR: 6.44e-04
+  Epoch  6/15 | Loss: 7.0974 | Avg Hit@10: 0.0186
+    PERBUCKET ep6 >365d=0.0170 180-365d=0.0149 90-180d=0.0191 30-90d=0.0233 short=0.1703
+    VALSEL ep6 val_avg=0.0186 test>365d=0.0158
+    Step 1000/4859 | Loss: 7.1008 | LR: 6.17e-04
+    Step 2000/4859 | Loss: 7.0971 | LR: 6.03e-04
+    Step 3000/4859 | Loss: 7.0974 | LR: 5.88e-04
+    Step 4000/4859 | Loss: 7.0948 | LR: 5.74e-04
+  Epoch  7/15 | Loss: 7.0973 | Avg Hit@10: 0.0185
+    PERBUCKET ep7 >365d=0.0172 180-365d=0.0149 90-180d=0.0189 30-90d=0.0229 short=0.1700
+    Step 1000/4859 | Loss: 7.0931 | LR: 5.47e-04
+    Step 2000/4859 | Loss: 7.0984 | LR: 5.32e-04
+    Step 3000/4859 | Loss: 7.0950 | LR: 5.18e-04
+    Step 4000/4859 | Loss: 7.0914 | LR: 5.04e-04
+  Epoch  8/15 | Loss: 7.0945 | Avg Hit@10: 0.0184
+    PERBUCKET ep8 >365d=0.0169 180-365d=0.0146 90-180d=0.0187 30-90d=0.0235 short=0.1704
+    Step 1000/4859 | Loss: 7.0950 | LR: 4.77e-04
+    Step 2000/4859 | Loss: 7.0980 | LR: 4.62e-04
+    Step 3000/4859 | Loss: 7.0961 | LR: 4.48e-04
+    Step 4000/4859 | Loss: 7.0935 | LR: 4.33e-04
+  Epoch  9/15 | Loss: 7.0941 | Avg Hit@10: 0.0183
+    PERBUCKET ep9 >365d=0.0169 180-365d=0.0146 90-180d=0.0189 30-90d=0.0229 short=0.1703
+    Step 1000/4859 | Loss: 7.0905 | LR: 4.06e-04
+    Step 2000/4859 | Loss: 7.0904 | LR: 3.92e-04
+    Step 3000/4859 | Loss: 7.0889 | LR: 3.78e-04
+    Step 4000/4859 | Loss: 7.0902 | LR: 3.63e-04
+  Epoch 10/15 | Loss: 7.0932 | Avg Hit@10: 0.0185
+    PERBUCKET ep10 >365d=0.0168 180-365d=0.0146 90-180d=0.0195 30-90d=0.0229 short=0.1699
+  Early stopping at epoch 10
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0239       0.0135
+90-180d      0.0188       0.0096
+180-365d     0.0164       0.0085
+>365d        0.0158       0.0081
+short        0.1671       0.1466
+
+Model saved to: ck/grocery_vs_static.pt

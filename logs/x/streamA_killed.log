@@ -1,0 +1,3 @@
+[03:05] movies_tv train dn
+/root/run_x.sh: line 14:  1055 Killed                  python train.py --model $m $(base) --epochs 25 --patience 5 --output ck/${tag}_${ck}.pt --dump_hits $R/${tag}_${ck}_train.npz "$@" > $R/${tag}_${ck}_train.log 2>&1
+[03:53] movies_tv eval dn1

@@ -1,0 +1,33 @@
+syntax OK
+Have fun!
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+V=73713 test=112319 val=56160 test_half=56159
+
+[backbone + λ·trailing-pop (scalar blend)] best λ=0.0 (val-selected)
+  bucket       Hit@10
+  30-90d       0.0757
+  90-180d      0.0694
+  180-365d     0.0668
+  >365d        0.0291
+  short        0.1995
+
+[backbone + λ·A2-prior-embedding (scalar blend)] best λ=0.0 (val-selected)
+  bucket       Hit@10
+  30-90d       0.0757
+  90-180d      0.0694
+  180-365d     0.0668
+  >365d        0.0291
+  short        0.1995
+[strict-A2 real model] val半 >=365d Hit@10=0.0513 (n=12283)
+[strict-A2 real model] test半 >=365d Hit@10=0.0460 (n=12043)
+Traceback (most recent call last):
+  File "/root/DeltaGate/scorecomb.py", line 154, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/root/DeltaGate/scorecomb.py", line 151, in main
+    h,c=eval_blend(LOG[tst],POP[tst]*0,BK[tst],TG[tst],0)
+                       ^^^
+NameError: name 'tst' is not defined. Did you mean: 'test'?
+
+[exited with code 0]

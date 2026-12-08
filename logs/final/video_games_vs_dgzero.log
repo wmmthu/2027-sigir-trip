@@ -1,0 +1,106 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1440374400; train 387125->270958 (<T), test 55220->31188 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/root/DeltaGate/train.py:249: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+  [val_split] select on val=15,594, report on test=15,594
+  Train: 270,958
+  Test: 15,594
+  Vocab: 17,408
+  Steps/Epoch: 2,116
+
+[2] Creating model...
+  Trainable parameters: 66,304
+
+[3] Training for 15 epochs (Warmup steps: 1587)...
+    Step 1000/2116 | Loss: 6.8362 | LR: 6.30e-04
+    Step 2000/2116 | Loss: 6.7752 | LR: 9.86e-04
+  Epoch  1/15 | Loss: 6.7753 | Avg Hit@10: 0.0162
+    PERBUCKET ep1 >365d=0.0097 180-365d=0.0210 90-180d=0.0185 30-90d=0.0156 short=0.0574
+    VALSEL ep1 val_avg=0.0162 test>365d=0.0095
+    Step 1000/2116 | Loss: 6.7146 | LR: 9.49e-04
+    Step 2000/2116 | Loss: 6.7126 | LR: 9.16e-04
+  Epoch  2/15 | Loss: 6.7159 | Avg Hit@10: 0.0165
+    PERBUCKET ep2 >365d=0.0097 180-365d=0.0206 90-180d=0.0185 30-90d=0.0170 short=0.0577
+    VALSEL ep2 val_avg=0.0165 test>365d=0.0093
+    Step 1000/2116 | Loss: 6.7072 | LR: 8.79e-04
+    Step 2000/2116 | Loss: 6.7077 | LR: 8.46e-04
+  Epoch  3/15 | Loss: 6.7103 | Avg Hit@10: 0.0168
+    PERBUCKET ep3 >365d=0.0105 180-365d=0.0191 90-180d=0.0199 30-90d=0.0178 short=0.0579
+    VALSEL ep3 val_avg=0.0168 test>365d=0.0090
+    Step 1000/2116 | Loss: 6.6893 | LR: 8.09e-04
+    Step 2000/2116 | Loss: 6.6927 | LR: 7.76e-04
+  Epoch  4/15 | Loss: 6.6956 | Avg Hit@10: 0.0172
+    PERBUCKET ep4 >365d=0.0114 180-365d=0.0206 90-180d=0.0199 30-90d=0.0170 short=0.0576
+    VALSEL ep4 val_avg=0.0172 test>365d=0.0101
+    Step 1000/2116 | Loss: 6.6931 | LR: 7.39e-04
+    Step 2000/2116 | Loss: 6.6860 | LR: 7.05e-04
+  Epoch  5/15 | Loss: 6.6882 | Avg Hit@10: 0.0170
+    PERBUCKET ep5 >365d=0.0117 180-365d=0.0201 90-180d=0.0185 30-90d=0.0178 short=0.0584
+    Step 1000/2116 | Loss: 6.6764 | LR: 6.68e-04
+    Step 2000/2116 | Loss: 6.6788 | LR: 6.35e-04
+  Epoch  6/15 | Loss: 6.6827 | Avg Hit@10: 0.0169
+    PERBUCKET ep6 >365d=0.0117 180-365d=0.0210 90-180d=0.0185 30-90d=0.0163 short=0.0582
+    Step 1000/2116 | Loss: 6.6663 | LR: 5.98e-04
+    Step 2000/2116 | Loss: 6.6738 | LR: 5.65e-04
+  Epoch  7/15 | Loss: 6.6771 | Avg Hit@10: 0.0174
+    PERBUCKET ep7 >365d=0.0128 180-365d=0.0206 90-180d=0.0206 30-90d=0.0156 short=0.0584
+    VALSEL ep7 val_avg=0.0174 test>365d=0.0104
+    Step 1000/2116 | Loss: 6.6655 | LR: 5.28e-04
+    Step 2000/2116 | Loss: 6.6688 | LR: 4.95e-04
+  Epoch  8/15 | Loss: 6.6718 | Avg Hit@10: 0.0177
+    PERBUCKET ep8 >365d=0.0125 180-365d=0.0206 90-180d=0.0227 30-90d=0.0149 short=0.0587
+    VALSEL ep8 val_avg=0.0177 test>365d=0.0098
+    Step 1000/2116 | Loss: 6.6664 | LR: 4.58e-04
+    Step 2000/2116 | Loss: 6.6653 | LR: 4.25e-04
+  Epoch  9/15 | Loss: 6.6676 | Avg Hit@10: 0.0177
+    PERBUCKET ep9 >365d=0.0130 180-365d=0.0196 90-180d=0.0213 30-90d=0.0170 short=0.0583
+    VALSEL ep9 val_avg=0.0177 test>365d=0.0101
+    Step 1000/2116 | Loss: 6.6671 | LR: 3.88e-04
+    Step 2000/2116 | Loss: 6.6621 | LR: 3.54e-04
+  Epoch 10/15 | Loss: 6.6650 | Avg Hit@10: 0.0175
+    PERBUCKET ep10 >365d=0.0133 180-365d=0.0191 90-180d=0.0220 30-90d=0.0156 short=0.0587
+    Step 1000/2116 | Loss: 6.6685 | LR: 3.17e-04
+    Step 2000/2116 | Loss: 6.6585 | LR: 2.84e-04
+  Epoch 11/15 | Loss: 6.6608 | Avg Hit@10: 0.0181
+    PERBUCKET ep11 >365d=0.0144 180-365d=0.0196 90-180d=0.0220 30-90d=0.0163 short=0.0586
+    VALSEL ep11 val_avg=0.0181 test>365d=0.0104
+    Step 1000/2116 | Loss: 6.6533 | LR: 2.47e-04
+    Step 2000/2116 | Loss: 6.6537 | LR: 2.14e-04
+  Epoch 12/15 | Loss: 6.6578 | Avg Hit@10: 0.0183
+    PERBUCKET ep12 >365d=0.0130 180-365d=0.0206 90-180d=0.0234 30-90d=0.0163 short=0.0593
+    VALSEL ep12 val_avg=0.0183 test>365d=0.0109
+    Step 1000/2116 | Loss: 6.6550 | LR: 1.77e-04
+    Step 2000/2116 | Loss: 6.6530 | LR: 1.44e-04
+  Epoch 13/15 | Loss: 6.6572 | Avg Hit@10: 0.0179
+    PERBUCKET ep13 >365d=0.0142 180-365d=0.0186 90-180d=0.0220 30-90d=0.0170 short=0.0591
+    Step 1000/2116 | Loss: 6.6509 | LR: 1.07e-04
+    Step 2000/2116 | Loss: 6.6525 | LR: 7.36e-05
+  Epoch 14/15 | Loss: 6.6547 | Avg Hit@10: 0.0178
+    PERBUCKET ep14 >365d=0.0139 180-365d=0.0196 90-180d=0.0213 30-90d=0.0163 short=0.0593
+    Step 1000/2116 | Loss: 6.6498 | LR: 3.65e-05
+    Step 2000/2116 | Loss: 6.6504 | LR: 3.38e-06
+  Epoch 15/15 | Loss: 6.6532 | Avg Hit@10: 0.0181
+    PERBUCKET ep15 >365d=0.0133 180-365d=0.0201 90-180d=0.0220 30-90d=0.0170 short=0.0591
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0160       0.0069
+90-180d      0.0151       0.0066
+180-365d     0.0140       0.0070
+>365d        0.0109       0.0052
+short        0.0564       0.0416
+
+Model saved to: ck/video_games_vs_dgzero.pt

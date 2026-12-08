@@ -1,0 +1,128 @@
+{
+ "VG": {
+  "val_posthoc_365": 0.01776790671848973,
+  "val_trainT_365": 0.01804553026096613,
+  "val_posthoc_sel": 0.027057049748990654,
+  "val_trainT_sel": 0.027004373085489763,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.5,
+   "90-180d": 2.0,
+   "180-365d": 16.0,
+   ">365d": 1.0
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "CDs": {
+  "val_posthoc_365": 0.017390113651923868,
+  "val_trainT_365": 0.016294673421881418,
+  "val_posthoc_sel": 0.021766791756812037,
+  "val_trainT_sel": 0.021295119790019575,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.25,
+   "90-180d": 0.25,
+   "180-365d": 0.5,
+   ">365d": 0.5
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "Movies": {
+  "val_posthoc_365": 0.013954851949574906,
+  "val_trainT_365": 0.014130753444737614,
+  "val_posthoc_sel": 0.0239586571753111,
+  "val_trainT_sel": 0.02397012863082197,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.25,
+   "90-180d": 0.0,
+   "180-365d": 8.0,
+   ">365d": 16.0
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "Kindle": {
+  "val_posthoc_365": 0.015899488547920837,
+  "val_trainT_365": 0.017789637536135203,
+  "val_posthoc_sel": 0.02125914793049788,
+  "val_trainT_sel": 0.02249543191247062,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.25,
+   "90-180d": 0.25,
+   "180-365d": 0.25,
+   ">365d": 0.5
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "Grocery": {
+  "val_posthoc_365": 0.02017796716380499,
+  "val_trainT_365": 0.019927309186614863,
+  "val_posthoc_sel": 0.023242125182676043,
+  "val_trainT_sel": 0.023213686347429693,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.0,
+   "90-180d": 0.0,
+   "180-365d": 0.25,
+   ">365d": 0.25
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "Toys": {
+  "val_posthoc_365": 0.007082630691399663,
+  "val_trainT_365": 0.006661045531197302,
+  "val_posthoc_sel": 0.011700585320997523,
+  "val_trainT_sel": 0.011673742284038412,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.25,
+   "90-180d": 0.25,
+   "180-365d": 0.25,
+   ">365d": 0.25
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ },
+ "Sports": {
+  "val_posthoc_365": 0.00928185254294053,
+  "val_trainT_365": 0.009951676953255825,
+  "val_posthoc_sel": 0.011970301099869147,
+  "val_trainT_sel": 0.012428440362325467,
+  "w": {
+   "short": 0.0,
+   "30-90d": 0.25,
+   "90-180d": 0.25,
+   "180-365d": 0.25,
+   ">365d": 0.25
+  },
+  "consistent": {
+   "trip": true,
+   "bbtextalign": true,
+   "bb": true
+  }
+ }
+}

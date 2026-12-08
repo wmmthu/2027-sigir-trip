@@ -1,0 +1,106 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_toys_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1471219200; train 1412548->988333 (<T), test 208148->124475 (>=T post-cut returners)
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+  [val_split] select on val=62,238, report on test=62,237
+  Train: 988,333
+  Test: 62,237
+  Vocab: 78,772
+  Steps/Epoch: 7,721
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (78773, 384), cold items 5555 (ID=0, text only), id_dropout=0.3
+/root/DeltaGate/train.py:249: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+  Trainable parameters: 66,304
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+[NORM] mean item-vector norm: warm 1.967 / cold(text-only) 1.848
+[NORM] cold_norm_align ON: cold vectors rescaled to warm mean norm (prior pooling included)
+    Step 1000/7721 | Loss: 8.6048 | LR: 2.00e-04
+    Step 2000/7721 | Loss: 8.4359 | LR: 4.00e-04
+    Step 3000/7721 | Loss: 8.3697 | LR: 6.00e-04
+    Step 4000/7721 | Loss: 8.3301 | LR: 8.00e-04
+    Step 5000/7721 | Loss: 8.3069 | LR: 1.00e-03
+    Step 6000/7721 | Loss: 8.2934 | LR: 9.91e-04
+    Step 7000/7721 | Loss: 8.2813 | LR: 9.82e-04
+  Epoch  1/15 | Loss: 8.2770 | Avg Hit@10: 0.0115
+    PERBUCKET ep1 >365d=0.0057 180-365d=0.0086 90-180d=0.0125 30-90d=0.0192 short=0.0792
+    VALSEL ep1 val_avg=0.0115 test>365d=0.0051
+    Step 1000/7721 | Loss: 8.2195 | LR: 9.66e-04
+    Step 2000/7721 | Loss: 8.2165 | LR: 9.57e-04
+    Step 3000/7721 | Loss: 8.2109 | LR: 9.48e-04
+    Step 4000/7721 | Loss: 8.2063 | LR: 9.39e-04
+    Step 5000/7721 | Loss: 8.2041 | LR: 9.30e-04
+    Step 6000/7721 | Loss: 8.2038 | LR: 9.21e-04
+    Step 7000/7721 | Loss: 8.2031 | LR: 9.12e-04
+  Epoch  2/15 | Loss: 8.2040 | Avg Hit@10: 0.0115
+    PERBUCKET ep2 >365d=0.0059 180-365d=0.0094 90-180d=0.0116 30-90d=0.0190 short=0.0790
+    Step 1000/7721 | Loss: 8.2000 | LR: 8.97e-04
+    Step 2000/7721 | Loss: 8.1926 | LR: 8.88e-04
+    Step 3000/7721 | Loss: 8.1896 | LR: 8.79e-04
+    Step 4000/7721 | Loss: 8.1883 | LR: 8.70e-04
+    Step 5000/7721 | Loss: 8.1889 | LR: 8.61e-04
+    Step 6000/7721 | Loss: 8.1886 | LR: 8.52e-04
+    Step 7000/7721 | Loss: 8.1859 | LR: 8.43e-04
+  Epoch  3/15 | Loss: 8.1871 | Avg Hit@10: 0.0117
+    PERBUCKET ep3 >365d=0.0062 180-365d=0.0089 90-180d=0.0121 30-90d=0.0195 short=0.0790
+    VALSEL ep3 val_avg=0.0117 test>365d=0.0050
+    Step 1000/7721 | Loss: 8.1882 | LR: 8.27e-04
+    Step 2000/7721 | Loss: 8.1760 | LR: 8.18e-04
+    Step 3000/7721 | Loss: 8.1729 | LR: 8.09e-04
+    Step 4000/7721 | Loss: 8.1718 | LR: 8.00e-04
+    Step 5000/7721 | Loss: 8.1747 | LR: 7.91e-04
+    Step 6000/7721 | Loss: 8.1739 | LR: 7.82e-04
+    Step 7000/7721 | Loss: 8.1726 | LR: 7.73e-04
+  Epoch  4/15 | Loss: 8.1729 | Avg Hit@10: 0.0114
+    PERBUCKET ep4 >365d=0.0056 180-365d=0.0093 90-180d=0.0116 30-90d=0.0190 short=0.0797
+    Step 1000/7721 | Loss: 8.1614 | LR: 7.57e-04
+    Step 2000/7721 | Loss: 8.1629 | LR: 7.48e-04
+    Step 3000/7721 | Loss: 8.1623 | LR: 7.39e-04
+    Step 4000/7721 | Loss: 8.1598 | LR: 7.30e-04
+    Step 5000/7721 | Loss: 8.1621 | LR: 7.21e-04
+    Step 6000/7721 | Loss: 8.1605 | LR: 7.12e-04
+    Step 7000/7721 | Loss: 8.1584 | LR: 7.03e-04
+  Epoch  5/15 | Loss: 8.1605 | Avg Hit@10: 0.0111
+    PERBUCKET ep5 >365d=0.0062 180-365d=0.0088 90-180d=0.0116 30-90d=0.0177 short=0.0803
+    Step 1000/7721 | Loss: 8.1392 | LR: 6.88e-04
+    Step 2000/7721 | Loss: 8.1495 | LR: 6.79e-04
+    Step 3000/7721 | Loss: 8.1433 | LR: 6.70e-04
+    Step 4000/7721 | Loss: 8.1462 | LR: 6.61e-04
+    Step 5000/7721 | Loss: 8.1481 | LR: 6.52e-04
+    Step 6000/7721 | Loss: 8.1479 | LR: 6.43e-04
+    Step 7000/7721 | Loss: 8.1485 | LR: 6.34e-04
+  Epoch  6/15 | Loss: 8.1497 | Avg Hit@10: 0.0117
+    PERBUCKET ep6 >365d=0.0061 180-365d=0.0096 90-180d=0.0120 30-90d=0.0190 short=0.0814
+    Step 1000/7721 | Loss: 8.1340 | LR: 6.18e-04
+    Step 2000/7721 | Loss: 8.1353 | LR: 6.09e-04
+    Step 3000/7721 | Loss: 8.1420 | LR: 6.00e-04
+    Step 4000/7721 | Loss: 8.1390 | LR: 5.91e-04
+    Step 5000/7721 | Loss: 8.1431 | LR: 5.82e-04
+    Step 6000/7721 | Loss: 8.1434 | LR: 5.73e-04
+    Step 7000/7721 | Loss: 8.1422 | LR: 5.64e-04
+  Epoch  7/15 | Loss: 8.1430 | Avg Hit@10: 0.0116
+    PERBUCKET ep7 >365d=0.0063 180-365d=0.0095 90-180d=0.0121 30-90d=0.0184 short=0.0813
+  Early stopping at epoch 7
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0166       0.0081
+90-180d      0.0136       0.0065
+180-365d     0.0080       0.0037
+>365d        0.0050       0.0023
+short        0.0795       0.0577
+
+Model saved to: ck/toys_games_vs_dgzerotextalignT.pt

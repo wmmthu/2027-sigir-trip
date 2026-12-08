@@ -1,0 +1,381 @@
+/opt/conda/lib/python3.11/site-packages/torch/nn/modules/transformer.py:307: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/root/DeltaGate/train.py:247: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(checkpoint_path, map_location='cpu')
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cuda
+
+[1] Loading data from /root/data/amazon_movies_tv_processed.pkl...
+[DataAdapter] Loading data from /root/data/amazon_movies_tv_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  Train: 2,814,911
+  Test: 297,498
+  Vocab: 60,175
+  Steps/Epoch: 21,991
+
+[2] Creating model...
+[PRIOR] trending prior: 85 periods(90d) strict=False topk=200, table (86, 128), frozen
+  Trainable parameters: 66,176
+
+[3] Training for 15 epochs (Warmup steps: 5000)...
+    Step 1000/21991 | Loss: 12.3308 | LR: 2.00e-04
+    Step 2000/21991 | Loss: 9.7028 | LR: 4.00e-04
+    Step 3000/21991 | Loss: 8.8013 | LR: 6.00e-04
+    Step 4000/21991 | Loss: 8.3529 | LR: 8.00e-04
+    Step 5000/21991 | Loss: 8.0830 | LR: 1.00e-03
+    Step 6000/21991 | Loss: 7.9035 | LR: 9.97e-04
+    Step 7000/21991 | Loss: 7.7734 | LR: 9.94e-04
+    Step 8000/21991 | Loss: 7.6762 | LR: 9.91e-04
+    Step 9000/21991 | Loss: 7.5995 | LR: 9.88e-04
+    Step 10000/21991 | Loss: 7.5359 | LR: 9.85e-04
+    Step 11000/21991 | Loss: 7.4850 | LR: 9.82e-04
+    Step 12000/21991 | Loss: 7.4424 | LR: 9.78e-04
+    Step 13000/21991 | Loss: 7.4062 | LR: 9.75e-04
+    Step 14000/21991 | Loss: 7.3759 | LR: 9.72e-04
+    Step 15000/21991 | Loss: 7.3492 | LR: 9.69e-04
+    Step 16000/21991 | Loss: 7.3247 | LR: 9.66e-04
+    Step 17000/21991 | Loss: 7.3030 | LR: 9.63e-04
+    Step 18000/21991 | Loss: 7.2846 | LR: 9.60e-04
+    Step 19000/21991 | Loss: 7.2675 | LR: 9.57e-04
+    Step 20000/21991 | Loss: 7.2527 | LR: 9.54e-04
+    Step 21000/21991 | Loss: 7.2387 | LR: 9.51e-04
+  Epoch  1/15 | Loss: 7.2258 | Avg Hit@10: 0.0669
+    PERBUCKET ep1 >365d=0.0287 180-365d=0.0594 90-180d=0.0784 30-90d=0.1009 short=0.3310
+    Step 1000/21991 | Loss: 6.9547 | LR: 9.45e-04
+    Step 2000/21991 | Loss: 6.9540 | LR: 9.42e-04
+    Step 3000/21991 | Loss: 6.9563 | LR: 9.38e-04
+    Step 4000/21991 | Loss: 6.9570 | LR: 9.35e-04
+    Step 5000/21991 | Loss: 6.9573 | LR: 9.32e-04
+    Step 6000/21991 | Loss: 6.9573 | LR: 9.29e-04
+    Step 7000/21991 | Loss: 6.9570 | LR: 9.26e-04
+    Step 8000/21991 | Loss: 6.9558 | LR: 9.23e-04
+    Step 9000/21991 | Loss: 6.9565 | LR: 9.20e-04
+    Step 10000/21991 | Loss: 6.9538 | LR: 9.17e-04
+    Step 11000/21991 | Loss: 6.9535 | LR: 9.14e-04
+    Step 12000/21991 | Loss: 6.9543 | LR: 9.11e-04
+    Step 13000/21991 | Loss: 6.9538 | LR: 9.08e-04
+    Step 14000/21991 | Loss: 6.9540 | LR: 9.05e-04
+    Step 15000/21991 | Loss: 6.9538 | LR: 9.02e-04
+    Step 16000/21991 | Loss: 6.9536 | LR: 8.98e-04
+    Step 17000/21991 | Loss: 6.9539 | LR: 8.95e-04
+    Step 18000/21991 | Loss: 6.9538 | LR: 8.92e-04
+    Step 19000/21991 | Loss: 6.9542 | LR: 8.89e-04
+    Step 20000/21991 | Loss: 6.9539 | LR: 8.86e-04
+    Step 21000/21991 | Loss: 6.9542 | LR: 8.83e-04
+  Epoch  2/15 | Loss: 6.9541 | Avg Hit@10: 0.0685
+    PERBUCKET ep2 >365d=0.0310 180-365d=0.0617 90-180d=0.0802 30-90d=0.1011 short=0.3302
+    Step 1000/21991 | Loss: 6.9587 | LR: 8.77e-04
+    Step 2000/21991 | Loss: 6.9548 | LR: 8.74e-04
+    Step 3000/21991 | Loss: 6.9548 | LR: 8.71e-04
+    Step 4000/21991 | Loss: 6.9553 | LR: 8.68e-04
+    Step 5000/21991 | Loss: 6.9579 | LR: 8.65e-04
+    Step 6000/21991 | Loss: 6.9578 | LR: 8.62e-04
+    Step 7000/21991 | Loss: 6.9558 | LR: 8.58e-04
+    Step 8000/21991 | Loss: 6.9553 | LR: 8.55e-04
+    Step 9000/21991 | Loss: 6.9549 | LR: 8.52e-04
+    Step 10000/21991 | Loss: 6.9549 | LR: 8.49e-04
+    Step 11000/21991 | Loss: 6.9533 | LR: 8.46e-04
+    Step 12000/21991 | Loss: 6.9528 | LR: 8.43e-04
+    Step 13000/21991 | Loss: 6.9531 | LR: 8.40e-04
+    Step 14000/21991 | Loss: 6.9509 | LR: 8.37e-04
+    Step 15000/21991 | Loss: 6.9506 | LR: 8.34e-04
+    Step 16000/21991 | Loss: 6.9501 | LR: 8.31e-04
+    Step 17000/21991 | Loss: 6.9495 | LR: 8.28e-04
+    Step 18000/21991 | Loss: 6.9490 | LR: 8.25e-04
+    Step 19000/21991 | Loss: 6.9487 | LR: 8.22e-04
+    Step 20000/21991 | Loss: 6.9479 | LR: 8.18e-04
+    Step 21000/21991 | Loss: 6.9476 | LR: 8.15e-04
+  Epoch  3/15 | Loss: 6.9475 | Avg Hit@10: 0.0686
+    PERBUCKET ep3 >365d=0.0314 180-365d=0.0609 90-180d=0.0804 30-90d=0.1017 short=0.3310
+    Step 1000/21991 | Loss: 6.9354 | LR: 8.09e-04
+    Step 2000/21991 | Loss: 6.9384 | LR: 8.06e-04
+    Step 3000/21991 | Loss: 6.9346 | LR: 8.03e-04
+    Step 4000/21991 | Loss: 6.9402 | LR: 8.00e-04
+    Step 5000/21991 | Loss: 6.9442 | LR: 7.97e-04
+    Step 6000/21991 | Loss: 6.9433 | LR: 7.94e-04
+    Step 7000/21991 | Loss: 6.9440 | LR: 7.91e-04
+    Step 8000/21991 | Loss: 6.9435 | LR: 7.88e-04
+    Step 9000/21991 | Loss: 6.9423 | LR: 7.85e-04
+    Step 10000/21991 | Loss: 6.9438 | LR: 7.82e-04
+    Step 11000/21991 | Loss: 6.9425 | LR: 7.78e-04
+    Step 12000/21991 | Loss: 6.9432 | LR: 7.75e-04
+    Step 13000/21991 | Loss: 6.9431 | LR: 7.72e-04
+    Step 14000/21991 | Loss: 6.9436 | LR: 7.69e-04
+    Step 15000/21991 | Loss: 6.9441 | LR: 7.66e-04
+    Step 16000/21991 | Loss: 6.9439 | LR: 7.63e-04
+    Step 17000/21991 | Loss: 6.9432 | LR: 7.60e-04
+    Step 18000/21991 | Loss: 6.9427 | LR: 7.57e-04
+    Step 19000/21991 | Loss: 6.9429 | LR: 7.54e-04
+    Step 20000/21991 | Loss: 6.9428 | LR: 7.51e-04
+    Step 21000/21991 | Loss: 6.9433 | LR: 7.48e-04
+  Epoch  4/15 | Loss: 6.9437 | Avg Hit@10: 0.0703
+    PERBUCKET ep4 >365d=0.0335 180-365d=0.0639 90-180d=0.0815 30-90d=0.1022 short=0.3308
+    Step 1000/21991 | Loss: 6.9409 | LR: 7.42e-04
+    Step 2000/21991 | Loss: 6.9335 | LR: 7.38e-04
+    Step 3000/21991 | Loss: 6.9343 | LR: 7.35e-04
+    Step 4000/21991 | Loss: 6.9383 | LR: 7.32e-04
+    Step 5000/21991 | Loss: 6.9391 | LR: 7.29e-04
+    Step 6000/21991 | Loss: 6.9406 | LR: 7.26e-04
+    Step 7000/21991 | Loss: 6.9423 | LR: 7.23e-04
+    Step 8000/21991 | Loss: 6.9408 | LR: 7.20e-04
+    Step 9000/21991 | Loss: 6.9417 | LR: 7.17e-04
+    Step 10000/21991 | Loss: 6.9418 | LR: 7.14e-04
+    Step 11000/21991 | Loss: 6.9410 | LR: 7.11e-04
+    Step 12000/21991 | Loss: 6.9401 | LR: 7.08e-04
+    Step 13000/21991 | Loss: 6.9399 | LR: 7.05e-04
+    Step 14000/21991 | Loss: 6.9399 | LR: 7.02e-04
+    Step 15000/21991 | Loss: 6.9394 | LR: 6.98e-04
+    Step 16000/21991 | Loss: 6.9398 | LR: 6.95e-04
+    Step 17000/21991 | Loss: 6.9395 | LR: 6.92e-04
+    Step 18000/21991 | Loss: 6.9399 | LR: 6.89e-04
+    Step 19000/21991 | Loss: 6.9402 | LR: 6.86e-04
+    Step 20000/21991 | Loss: 6.9400 | LR: 6.83e-04
+    Step 21000/21991 | Loss: 6.9401 | LR: 6.80e-04
+  Epoch  5/15 | Loss: 6.9407 | Avg Hit@10: 0.0700
+    PERBUCKET ep5 >365d=0.0320 180-365d=0.0633 90-180d=0.0823 30-90d=0.1025 short=0.3307
+    Step 1000/21991 | Loss: 6.9367 | LR: 6.74e-04
+    Step 2000/21991 | Loss: 6.9421 | LR: 6.71e-04
+    Step 3000/21991 | Loss: 6.9465 | LR: 6.68e-04
+    Step 4000/21991 | Loss: 6.9447 | LR: 6.65e-04
+    Step 5000/21991 | Loss: 6.9423 | LR: 6.62e-04
+    Step 6000/21991 | Loss: 6.9414 | LR: 6.58e-04
+    Step 7000/21991 | Loss: 6.9409 | LR: 6.55e-04
+    Step 8000/21991 | Loss: 6.9399 | LR: 6.52e-04
+    Step 9000/21991 | Loss: 6.9396 | LR: 6.49e-04
+    Step 10000/21991 | Loss: 6.9386 | LR: 6.46e-04
+    Step 11000/21991 | Loss: 6.9382 | LR: 6.43e-04
+    Step 12000/21991 | Loss: 6.9378 | LR: 6.40e-04
+    Step 13000/21991 | Loss: 6.9378 | LR: 6.37e-04
+    Step 14000/21991 | Loss: 6.9366 | LR: 6.34e-04
+    Step 15000/21991 | Loss: 6.9373 | LR: 6.31e-04
+    Step 16000/21991 | Loss: 6.9371 | LR: 6.28e-04
+    Step 17000/21991 | Loss: 6.9371 | LR: 6.25e-04
+    Step 18000/21991 | Loss: 6.9368 | LR: 6.22e-04
+    Step 19000/21991 | Loss: 6.9368 | LR: 6.18e-04
+    Step 20000/21991 | Loss: 6.9375 | LR: 6.15e-04
+    Step 21000/21991 | Loss: 6.9380 | LR: 6.12e-04
+  Epoch  6/15 | Loss: 6.9383 | Avg Hit@10: 0.0698
+    PERBUCKET ep6 >365d=0.0325 180-365d=0.0634 90-180d=0.0808 30-90d=0.1026 short=0.3312
+    Step 1000/21991 | Loss: 6.9399 | LR: 6.06e-04
+    Step 2000/21991 | Loss: 6.9387 | LR: 6.03e-04
+    Step 3000/21991 | Loss: 6.9359 | LR: 6.00e-04
+    Step 4000/21991 | Loss: 6.9363 | LR: 5.97e-04
+    Step 5000/21991 | Loss: 6.9350 | LR: 5.94e-04
+    Step 6000/21991 | Loss: 6.9351 | LR: 5.91e-04
+    Step 7000/21991 | Loss: 6.9361 | LR: 5.88e-04
+    Step 8000/21991 | Loss: 6.9368 | LR: 5.85e-04
+    Step 9000/21991 | Loss: 6.9366 | LR: 5.82e-04
+    Step 10000/21991 | Loss: 6.9373 | LR: 5.78e-04
+    Step 11000/21991 | Loss: 6.9367 | LR: 5.75e-04
+    Step 12000/21991 | Loss: 6.9362 | LR: 5.72e-04
+    Step 13000/21991 | Loss: 6.9367 | LR: 5.69e-04
+    Step 14000/21991 | Loss: 6.9358 | LR: 5.66e-04
+    Step 15000/21991 | Loss: 6.9362 | LR: 5.63e-04
+    Step 16000/21991 | Loss: 6.9364 | LR: 5.60e-04
+    Step 17000/21991 | Loss: 6.9360 | LR: 5.57e-04
+    Step 18000/21991 | Loss: 6.9351 | LR: 5.54e-04
+    Step 19000/21991 | Loss: 6.9348 | LR: 5.51e-04
+    Step 20000/21991 | Loss: 6.9351 | LR: 5.48e-04
+    Step 21000/21991 | Loss: 6.9356 | LR: 5.45e-04
+  Epoch  7/15 | Loss: 6.9359 | Avg Hit@10: 0.0706
+    PERBUCKET ep7 >365d=0.0327 180-365d=0.0636 90-180d=0.0824 30-90d=0.1035 short=0.3315
+    Step 1000/21991 | Loss: 6.9451 | LR: 5.38e-04
+    Step 2000/21991 | Loss: 6.9391 | LR: 5.35e-04
+    Step 3000/21991 | Loss: 6.9357 | LR: 5.32e-04
+    Step 4000/21991 | Loss: 6.9356 | LR: 5.29e-04
+    Step 5000/21991 | Loss: 6.9350 | LR: 5.26e-04
+    Step 6000/21991 | Loss: 6.9345 | LR: 5.23e-04
+    Step 7000/21991 | Loss: 6.9347 | LR: 5.20e-04
+    Step 8000/21991 | Loss: 6.9332 | LR: 5.17e-04
+    Step 9000/21991 | Loss: 6.9331 | LR: 5.14e-04
+    Step 10000/21991 | Loss: 6.9320 | LR: 5.11e-04
+    Step 11000/21991 | Loss: 6.9311 | LR: 5.08e-04
+    Step 12000/21991 | Loss: 6.9308 | LR: 5.05e-04
+    Step 13000/21991 | Loss: 6.9308 | LR: 5.02e-04
+    Step 14000/21991 | Loss: 6.9313 | LR: 4.98e-04
+    Step 15000/21991 | Loss: 6.9320 | LR: 4.95e-04
+    Step 16000/21991 | Loss: 6.9322 | LR: 4.92e-04
+    Step 17000/21991 | Loss: 6.9329 | LR: 4.89e-04
+    Step 18000/21991 | Loss: 6.9331 | LR: 4.86e-04
+    Step 19000/21991 | Loss: 6.9327 | LR: 4.83e-04
+    Step 20000/21991 | Loss: 6.9331 | LR: 4.80e-04
+    Step 21000/21991 | Loss: 6.9331 | LR: 4.77e-04
+  Epoch  8/15 | Loss: 6.9337 | Avg Hit@10: 0.0694
+    PERBUCKET ep8 >365d=0.0319 180-365d=0.0625 90-180d=0.0809 30-90d=0.1021 short=0.3313
+    Step 1000/21991 | Loss: 6.9245 | LR: 4.71e-04
+    Step 2000/21991 | Loss: 6.9321 | LR: 4.68e-04
+    Step 3000/21991 | Loss: 6.9306 | LR: 4.65e-04
+    Step 4000/21991 | Loss: 6.9332 | LR: 4.62e-04
+    Step 5000/21991 | Loss: 6.9319 | LR: 4.58e-04
+    Step 6000/21991 | Loss: 6.9313 | LR: 4.55e-04
+    Step 7000/21991 | Loss: 6.9295 | LR: 4.52e-04
+    Step 8000/21991 | Loss: 6.9320 | LR: 4.49e-04
+    Step 9000/21991 | Loss: 6.9316 | LR: 4.46e-04
+    Step 10000/21991 | Loss: 6.9323 | LR: 4.43e-04
+    Step 11000/21991 | Loss: 6.9318 | LR: 4.40e-04
+    Step 12000/21991 | Loss: 6.9322 | LR: 4.37e-04
+    Step 13000/21991 | Loss: 6.9319 | LR: 4.34e-04
+    Step 14000/21991 | Loss: 6.9319 | LR: 4.31e-04
+    Step 15000/21991 | Loss: 6.9310 | LR: 4.28e-04
+    Step 16000/21991 | Loss: 6.9312 | LR: 4.25e-04
+    Step 17000/21991 | Loss: 6.9312 | LR: 4.21e-04
+    Step 18000/21991 | Loss: 6.9310 | LR: 4.18e-04
+    Step 19000/21991 | Loss: 6.9309 | LR: 4.15e-04
+    Step 20000/21991 | Loss: 6.9311 | LR: 4.12e-04
+    Step 21000/21991 | Loss: 6.9309 | LR: 4.09e-04
+  Epoch  9/15 | Loss: 6.9314 | Avg Hit@10: 0.0701
+    PERBUCKET ep9 >365d=0.0329 180-365d=0.0636 90-180d=0.0811 30-90d=0.1026 short=0.3315
+    Step 1000/21991 | Loss: 6.9316 | LR: 4.03e-04
+    Step 2000/21991 | Loss: 6.9292 | LR: 4.00e-04
+    Step 3000/21991 | Loss: 6.9272 | LR: 3.97e-04
+    Step 4000/21991 | Loss: 6.9269 | LR: 3.94e-04
+    Step 5000/21991 | Loss: 6.9271 | LR: 3.91e-04
+    Step 6000/21991 | Loss: 6.9274 | LR: 3.88e-04
+    Step 7000/21991 | Loss: 6.9272 | LR: 3.85e-04
+    Step 8000/21991 | Loss: 6.9271 | LR: 3.82e-04
+    Step 9000/21991 | Loss: 6.9274 | LR: 3.78e-04
+    Step 10000/21991 | Loss: 6.9261 | LR: 3.75e-04
+    Step 11000/21991 | Loss: 6.9261 | LR: 3.72e-04
+    Step 12000/21991 | Loss: 6.9273 | LR: 3.69e-04
+    Step 13000/21991 | Loss: 6.9277 | LR: 3.66e-04
+    Step 14000/21991 | Loss: 6.9282 | LR: 3.63e-04
+    Step 15000/21991 | Loss: 6.9277 | LR: 3.60e-04
+    Step 16000/21991 | Loss: 6.9284 | LR: 3.57e-04
+    Step 17000/21991 | Loss: 6.9285 | LR: 3.54e-04
+    Step 18000/21991 | Loss: 6.9284 | LR: 3.51e-04
+    Step 19000/21991 | Loss: 6.9289 | LR: 3.48e-04
+    Step 20000/21991 | Loss: 6.9290 | LR: 3.45e-04
+    Step 21000/21991 | Loss: 6.9293 | LR: 3.41e-04
+  Epoch 10/15 | Loss: 6.9301 | Avg Hit@10: 0.0705
+    PERBUCKET ep10 >365d=0.0334 180-365d=0.0640 90-180d=0.0816 30-90d=0.1029 short=0.3320
+    Step 1000/21991 | Loss: 6.9246 | LR: 3.35e-04
+    Step 2000/21991 | Loss: 6.9248 | LR: 3.32e-04
+    Step 3000/21991 | Loss: 6.9237 | LR: 3.29e-04
+    Step 4000/21991 | Loss: 6.9239 | LR: 3.26e-04
+    Step 5000/21991 | Loss: 6.9241 | LR: 3.23e-04
+    Step 6000/21991 | Loss: 6.9256 | LR: 3.20e-04
+    Step 7000/21991 | Loss: 6.9251 | LR: 3.17e-04
+    Step 8000/21991 | Loss: 6.9281 | LR: 3.14e-04
+    Step 9000/21991 | Loss: 6.9275 | LR: 3.11e-04
+    Step 10000/21991 | Loss: 6.9267 | LR: 3.08e-04
+    Step 11000/21991 | Loss: 6.9255 | LR: 3.05e-04
+    Step 12000/21991 | Loss: 6.9258 | LR: 3.01e-04
+    Step 13000/21991 | Loss: 6.9257 | LR: 2.98e-04
+    Step 14000/21991 | Loss: 6.9269 | LR: 2.95e-04
+    Step 15000/21991 | Loss: 6.9266 | LR: 2.92e-04
+    Step 16000/21991 | Loss: 6.9261 | LR: 2.89e-04
+    Step 17000/21991 | Loss: 6.9263 | LR: 2.86e-04
+    Step 18000/21991 | Loss: 6.9264 | LR: 2.83e-04
+    Step 19000/21991 | Loss: 6.9264 | LR: 2.80e-04
+    Step 20000/21991 | Loss: 6.9270 | LR: 2.77e-04
+    Step 21000/21991 | Loss: 6.9278 | LR: 2.74e-04
+  Epoch 11/15 | Loss: 6.9280 | Avg Hit@10: 0.0708
+    PERBUCKET ep11 >365d=0.0340 180-365d=0.0642 90-180d=0.0817 30-90d=0.1032 short=0.3319
+    Step 1000/21991 | Loss: 6.9229 | LR: 2.68e-04
+    Step 2000/21991 | Loss: 6.9238 | LR: 2.65e-04
+    Step 3000/21991 | Loss: 6.9277 | LR: 2.62e-04
+    Step 4000/21991 | Loss: 6.9248 | LR: 2.58e-04
+    Step 5000/21991 | Loss: 6.9247 | LR: 2.55e-04
+    Step 6000/21991 | Loss: 6.9265 | LR: 2.52e-04
+    Step 7000/21991 | Loss: 6.9255 | LR: 2.49e-04
+    Step 8000/21991 | Loss: 6.9260 | LR: 2.46e-04
+    Step 9000/21991 | Loss: 6.9258 | LR: 2.43e-04
+    Step 10000/21991 | Loss: 6.9255 | LR: 2.40e-04
+    Step 11000/21991 | Loss: 6.9250 | LR: 2.37e-04
+    Step 12000/21991 | Loss: 6.9243 | LR: 2.34e-04
+    Step 13000/21991 | Loss: 6.9251 | LR: 2.31e-04
+    Step 14000/21991 | Loss: 6.9254 | LR: 2.28e-04
+    Step 15000/21991 | Loss: 6.9259 | LR: 2.25e-04
+    Step 16000/21991 | Loss: 6.9256 | LR: 2.21e-04
+    Step 17000/21991 | Loss: 6.9258 | LR: 2.18e-04
+    Step 18000/21991 | Loss: 6.9252 | LR: 2.15e-04
+    Step 19000/21991 | Loss: 6.9253 | LR: 2.12e-04
+    Step 20000/21991 | Loss: 6.9254 | LR: 2.09e-04
+    Step 21000/21991 | Loss: 6.9255 | LR: 2.06e-04
+  Epoch 12/15 | Loss: 6.9259 | Avg Hit@10: 0.0716
+    PERBUCKET ep12 >365d=0.0345 180-365d=0.0656 90-180d=0.0826 30-90d=0.1037 short=0.3320
+    Step 1000/21991 | Loss: 6.9196 | LR: 2.00e-04
+    Step 2000/21991 | Loss: 6.9236 | LR: 1.97e-04
+    Step 3000/21991 | Loss: 6.9231 | LR: 1.94e-04
+    Step 4000/21991 | Loss: 6.9241 | LR: 1.91e-04
+    Step 5000/21991 | Loss: 6.9239 | LR: 1.88e-04
+    Step 6000/21991 | Loss: 6.9250 | LR: 1.85e-04
+    Step 7000/21991 | Loss: 6.9247 | LR: 1.81e-04
+    Step 8000/21991 | Loss: 6.9251 | LR: 1.78e-04
+    Step 9000/21991 | Loss: 6.9255 | LR: 1.75e-04
+    Step 10000/21991 | Loss: 6.9258 | LR: 1.72e-04
+    Step 11000/21991 | Loss: 6.9256 | LR: 1.69e-04
+    Step 12000/21991 | Loss: 6.9260 | LR: 1.66e-04
+    Step 13000/21991 | Loss: 6.9247 | LR: 1.63e-04
+    Step 14000/21991 | Loss: 6.9258 | LR: 1.60e-04
+    Step 15000/21991 | Loss: 6.9256 | LR: 1.57e-04
+    Step 16000/21991 | Loss: 6.9252 | LR: 1.54e-04
+    Step 17000/21991 | Loss: 6.9253 | LR: 1.51e-04
+    Step 18000/21991 | Loss: 6.9255 | LR: 1.48e-04
+    Step 19000/21991 | Loss: 6.9253 | LR: 1.45e-04
+    Step 20000/21991 | Loss: 6.9248 | LR: 1.41e-04
+    Step 21000/21991 | Loss: 6.9253 | LR: 1.38e-04
+  Epoch 13/15 | Loss: 6.9256 | Avg Hit@10: 0.0711
+    PERBUCKET ep13 >365d=0.0339 180-365d=0.0648 90-180d=0.0825 30-90d=0.1032 short=0.3320
+    Step 1000/21991 | Loss: 6.9237 | LR: 1.32e-04
+    Step 2000/21991 | Loss: 6.9252 | LR: 1.29e-04
+    Step 3000/21991 | Loss: 6.9238 | LR: 1.26e-04
+    Step 4000/21991 | Loss: 6.9239 | LR: 1.23e-04
+    Step 5000/21991 | Loss: 6.9256 | LR: 1.20e-04
+    Step 6000/21991 | Loss: 6.9249 | LR: 1.17e-04
+    Step 7000/21991 | Loss: 6.9266 | LR: 1.14e-04
+    Step 8000/21991 | Loss: 6.9270 | LR: 1.11e-04
+    Step 9000/21991 | Loss: 6.9267 | LR: 1.08e-04
+    Step 10000/21991 | Loss: 6.9254 | LR: 1.05e-04
+    Step 11000/21991 | Loss: 6.9255 | LR: 1.01e-04
+    Step 12000/21991 | Loss: 6.9258 | LR: 9.84e-05
+    Step 13000/21991 | Loss: 6.9258 | LR: 9.53e-05
+    Step 14000/21991 | Loss: 6.9246 | LR: 9.23e-05
+    Step 15000/21991 | Loss: 6.9244 | LR: 8.92e-05
+    Step 16000/21991 | Loss: 6.9245 | LR: 8.61e-05
+    Step 17000/21991 | Loss: 6.9249 | LR: 8.30e-05
+    Step 18000/21991 | Loss: 6.9245 | LR: 7.99e-05
+    Step 19000/21991 | Loss: 6.9240 | LR: 7.69e-05
+    Step 20000/21991 | Loss: 6.9245 | LR: 7.38e-05
+    Step 21000/21991 | Loss: 6.9247 | LR: 7.07e-05
+  Epoch 14/15 | Loss: 6.9249 | Avg Hit@10: 0.0711
+    PERBUCKET ep14 >365d=0.0337 180-365d=0.0649 90-180d=0.0829 30-90d=0.1028 short=0.3322
+    Step 1000/21991 | Loss: 6.9281 | LR: 6.46e-05
+    Step 2000/21991 | Loss: 6.9257 | LR: 6.15e-05
+    Step 3000/21991 | Loss: 6.9235 | LR: 5.84e-05
+    Step 4000/21991 | Loss: 6.9275 | LR: 5.53e-05
+    Step 5000/21991 | Loss: 6.9290 | LR: 5.23e-05
+    Step 6000/21991 | Loss: 6.9279 | LR: 4.92e-05
+    Step 7000/21991 | Loss: 6.9290 | LR: 4.61e-05
+    Step 8000/21991 | Loss: 6.9277 | LR: 4.30e-05
+    Step 9000/21991 | Loss: 6.9258 | LR: 3.99e-05
+    Step 10000/21991 | Loss: 6.9259 | LR: 3.69e-05
+    Step 11000/21991 | Loss: 6.9266 | LR: 3.38e-05
+    Step 12000/21991 | Loss: 6.9265 | LR: 3.07e-05
+    Step 13000/21991 | Loss: 6.9259 | LR: 2.76e-05
+    Step 14000/21991 | Loss: 6.9258 | LR: 2.46e-05
+    Step 15000/21991 | Loss: 6.9256 | LR: 2.15e-05
+    Step 16000/21991 | Loss: 6.9248 | LR: 1.84e-05
+    Step 17000/21991 | Loss: 6.9245 | LR: 1.53e-05
+    Step 18000/21991 | Loss: 6.9247 | LR: 1.22e-05
+    Step 19000/21991 | Loss: 6.9239 | LR: 9.16e-06
+    Step 20000/21991 | Loss: 6.9244 | LR: 6.09e-06
+    Step 21000/21991 | Loss: 6.9244 | LR: 3.01e-06
+  Epoch 15/15 | Loss: 6.9238 | Avg Hit@10: 0.0711
+    PERBUCKET ep15 >365d=0.0341 180-365d=0.0647 90-180d=0.0822 30-90d=0.1033 short=0.3322
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.1037       0.0576
+90-180d      0.0826       0.0442
+180-365d     0.0656       0.0357
+>365d        0.0345       0.0176
+short        0.3320       0.2765
+
+Model saved to: ck/movies_tv_std_trip.pt

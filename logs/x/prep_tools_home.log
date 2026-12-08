@@ -1,0 +1,6 @@
+reading /workspace/data/deltagate/Tools_and_Home_Improvement_5.json.gz
+raw lines 2070831, users(raw) 240806, items(raw) 73649
+item_vocab_size 73649
+test_samples 240767  train_samples 1589141
+test bucket dist: {'short': 112242, '90-180d': 27199, '180-365d': 34335, '>365d': 40025, '30-90d': 26966}
+WROTE /workspace/data/deltagate/amazon_tools_home_processed.pkl

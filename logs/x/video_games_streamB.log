@@ -1,0 +1,8 @@
+[02:06] video_games eval reg_trip1
+[02:07] video_games eval knn1
+[02:08] video_games eval textcal1
+[02:09] video_games eval unical1
+[02:11] video_games eval rawz1
+[02:12] video_games eval logn1
+[02:13] video_games eval tripdec1
+[02:15] video_games X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1

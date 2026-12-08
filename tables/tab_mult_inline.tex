@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\caption{Inventory of multiplicity corrections. Provenance: \emph{reg.} = family fixed in a
+pre-registration before the corresponding results were computed (\emph{primary},
+\emph{secondary} or \emph{sensitivity} as registered); \emph{added} = correction applied
+afterwards. Tables or columns not listed in the upper block report uncorrected inference
+(middle block) or no tests (bottom block).}
+\label{tab:mult}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l l r l l}
+\toprule
+Analysis & Holm family & Tests & Provenance & Tables \\
+\midrule
+Main comparison, extended grid & $\Delta$ vs WindowPop; $\Delta$ vs ID bb.; both jointly & 7; 7; 14 & reg.\ primary; reg.\ secondary; added & \ref{tab:main} \\
+Main comparison, original grid & both $\Delta$ columns jointly & 14 & reg.\ primary & \ref{tab:mainorig} \\
+Blind confirmations & each registration / category & 4 & reg.\ primary & \ref{tab:blind}, \ref{tab:newabl} \\
+\quad Office and Pet secondary ablations & four ablations $\times$ two categories & 8 & reg.\ secondary & \ref{tab:newabl} \\
+\quad extended grid & $\Delta$ vs WindowPop; $\Delta$ vs ID bb. & 4; 4 & reg.\ primary; reg.\ secondary & \ref{tab:blind} (fourth block) \\
+Ablations & all contrasts & 35; 42 (orig.) & reg.\ secondary & \ref{tab:ablation}, \ref{tab:ablorig} \\
+Further baselines & TextKNN; DropoutNet; the three decay contrasts & 7; 7; 21 & reg.\ secondary & \ref{tab:base} \\
+Content encoders & each alternative & 7 & reg.\ secondary & \ref{tab:content} \\
+Score form, calibration of other encoders & decay; calibration; score form & 21; 14; 14 & reg.\ secondary & \ref{tab:form} (not the TRIP $-$ text-only column) \\
+Gated priors & all contrasts & 28 & added & \ref{tab:gate} \\
+GRU4Rec & comparisons; ablations & 14; 14 & added & \ref{tab:gru} \\
+Block bootstrap, original grid & main 14; each blind registration 4 (per block length) & 14; 4 & added & \ref{tab:cluster} \\
+Block bootstrap, extended grid & each column, main and blind (30-day blocks) & 7; 4 & reg.\ secondary; correction added & \ref{tab:hyp} \\
+TRIP-text on blind categories (post hoc) & each of the two reference columns & 4 & reg.\ secondary & \ref{tab:blindtext} (not its last column) \\
+DecayPop7 vs.\ WindowPop & seven categories & 7 & added & \ref{tab:decay} \\
+Registered user-bootstrap tests in Table~\ref{tab:pvals} & their original families (``Holm (reg.)'' column) & 7, 7, 14, 7, 35, 4 & as above & \ref{tab:pvals} \\
+Alternative $p$-values & six checked families, recomputed & 7, 7, 14, 7, 35, 4 & reg.\ sensitivity & \ref{tab:flip} \\
+Tie rule; full event stream & the 7-test WindowPop family with two results substituted & 7 & reg.\ sensitivity; correction added & \ref{tab:ties} \\
+Count ties of WindowPop in expectation & development; blind categories & 7; 4 & reg.\ sensitivity & \ref{tab:tiesym} (not its last column) \\
+\midrule
+\multicolumn{5}{l}{\emph{Uncorrected inference (95\% intervals or $p$-values):} \ref{tab:robust}, \ref{tab:all}, \ref{tab:perbucket}, \ref{tab:metrics}, \ref{tab:calib}, \ref{tab:dropout}, \ref{tab:grid}, \ref{tab:seeds}, \ref{tab:bucket}, \ref{tab:bseeds}, \ref{tab:decay7}, \ref{tab:blocks2}, \ref{tab:xall}; the TRIP $-$ text-only column of \ref{tab:form}; \ref{tab:secx}; the last column of \ref{tab:blindtext}; TRIP $-$ DecayPop7 and TRIP $-$ TRIP-decay7 in \ref{tab:decay};} \\
+\multicolumn{5}{l}{\quad the no-popularity and static-popularity columns of \ref{tab:newabl} for Cell Phones and Electronics; the unadjusted columns of \ref{tab:pvals}; the last column of \ref{tab:tiesym}.} \\
+\multicolumn{5}{l}{\emph{No tests (descriptive):} \ref{tab:data}, \ref{tab:subgroup}, \ref{tab:weights}, \ref{tab:cand}, \ref{tab:diag}, \ref{tab:counts}.} \\
+\bottomrule
+\end{tabular}
+\end{table*}

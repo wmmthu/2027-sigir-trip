@@ -1,0 +1,58 @@
+{
+ "musical_instruments": {
+  "vocab": 10620,
+  "n_train": 176313,
+  "n_post": 15787,
+  "n_sel_365": 1514,
+  "new_share_sel_365": 0.08982826948480846
+ },
+ "arts_crafts": {
+  "vocab": 22931,
+  "n_train": 382033,
+  "n_post": 32391,
+  "n_sel_365": 2817,
+  "new_share_sel_365": 0.1033013844515442
+ },
+ "patio_lawn": {
+  "vocab": 32918,
+  "n_train": 591516,
+  "n_post": 69105,
+  "n_sel_365": 7033,
+  "new_share_sel_365": 0.09370112327598465
+ },
+ "automotive": {
+  "vocab": 79437,
+  "n_train": 1324157,
+  "n_post": 124253,
+  "n_sel_365": 10984,
+  "new_share_sel_365": 0.06828113619810634
+ },
+ "tools_home": {
+  "vocab": 73649,
+  "n_train": 1589141,
+  "n_post": 165160,
+  "n_sel_365": 16011,
+  "new_share_sel_365": 0.06851539566547998
+ },
+ "home_kitchen": {
+  "vocab": 189172,
+  "n_train": 5344338,
+  "n_post": 539770,
+  "n_sel_365": 51662,
+  "new_share_sel_365": 0.05785683868220355
+ },
+ "electronics": {
+  "vocab": 160052,
+  "n_train": 5282071,
+  "n_post": 502926,
+  "n_sel_365": 61552,
+  "new_share_sel_365": 0.21235703145308032
+ },
+ "cell_phones": {
+  "vocab": 48186,
+  "n_train": 813969,
+  "n_post": 105797,
+  "n_sel_365": 12405,
+  "new_share_sel_365": 0.335912938331318
+ }
+}

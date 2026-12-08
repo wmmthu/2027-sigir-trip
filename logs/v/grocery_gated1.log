@@ -1,0 +1,41 @@
+======================================================================
+Training: deltagate-sasrec
+======================================================================
+Device: cpu
+
+[1] Loading data from /workspace/data/deltagate/amazon_grocery_processed.pkl...
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_grocery_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+  [time_cut] T=q0.7=1474934400; train 888833->621970 (<T), test 127478->81857 (>=T post-cut returners)
+/root/ext/deltagate_src/src/deltagate.py:64: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.transformer = nn.TransformerEncoder(
+  [val_split] select on val=40,929, report on test=40,928
+  Train: 621,970
+  Test: 40,928
+  Vocab: 41,320
+  Steps/Epoch: 4,859
+
+[2] Creating model...
+[TEXT] hybrid ID+text item emb: text (41321, 384), cold items 2351 (ID=0, text only), id_dropout=0.3, text_only=False
+[PRIOR] test samples covered by time-varying table: 100.0%
+[PRIOR] trending prior: 60 periods(90d) strict=True topk=200, table (61, 128), frozen
+  Trainable parameters: 66,176
+
+[3] Training for 15 epochs (Warmup steps: 3644)...
+[NORM] mean item-vector norm: warm 1.696 / cold(text-only) 1.406
+[NORM] cold_norm_align ON: cold vectors rescaled to warm mean norm (prior pooling included)
+[POP] grid [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0] windows [90] scales [1.25] -> /tmp/claude-0/-root-aris/80d45f5d-6570-5440-8811-7601ff9ad826/scratchpad/gcpu/grocery_gated_s1.25.npz; rep w=0 >365d hit 0.0189
+
+======================================================================
+FINAL RESULTS
+======================================================================
+
+Bucket       Hit@10       NDCG@10     
+------------------------------------
+30-90d       0.0276       0.0151
+90-180d      0.0229       0.0119
+180-365d     0.0203       0.0109
+>365d        0.0189       0.0099
+short        0.1850       0.1519
+
+Model saved to: /tmp/claude-0/-root-aris/80d45f5d-6570-5440-8811-7601ff9ad826/scratchpad/gcpu/grocery_vs_tvfixtext.pt

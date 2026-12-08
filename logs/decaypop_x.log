@@ -1,0 +1,9 @@
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_video_games_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+video_games val >365d hit by h: {7: np.float64(0.0616), 14: np.float64(0.0666), 30: np.float64(0.0644), 60: np.float64(0.0558), 90: np.float64(0.0439), 180: np.float64(0.0297), 365: np.float64(0.0214)}
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_cds_vinyl_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+cds_vinyl val >365d hit by h: {7: np.float64(0.0236), 14: np.float64(0.0244), 30: np.float64(0.022), 60: np.float64(0.0183), 90: np.float64(0.0164), 180: np.float64(0.0125), 365: np.float64(0.0079)}
+[DataAdapter] Loading data from /workspace/data/deltagate/amazon_movies_tv_processed.pkl...
+[DataAdapter] Detected Monolithic Architecture.
+movies_tv val >365d hit by h: {7: np.float64(0.041), 14: np.float64(0.0376), 30: np.float64(0.0332), 60: np.float64(0.0284), 90: np.float64(0.0192), 180: np.float64(0.0124), 365: np.float64(0.008)}

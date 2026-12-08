@@ -1,0 +1,6 @@
+reading /workspace/data/deltagate/Home_and_Kitchen_5.json.gz
+raw lines 6898955, users(raw) 777242, items(raw) 189172
+item_vocab_size 189172
+test_samples 777175  train_samples 5344338
+test bucket dist: {'180-365d': 108972, 'short': 363178, '90-180d': 88601, '30-90d': 88994, '>365d': 127430}
+WROTE /workspace/data/deltagate/amazon_home_kitchen_processed.pkl

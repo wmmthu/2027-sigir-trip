@@ -1,0 +1,8 @@
+[02:08] grocery eval reg_trip1
+[02:13] grocery eval knn1
+[02:14] grocery eval textcal1
+[02:19] grocery eval unical1
+[02:25] grocery eval rawz1
+[02:30] grocery eval logn1
+[02:35] grocery eval tripdec1
+[02:43] grocery X DONE: reg1 knn1 textcal1 unical1 rawz1 logn1 tripdec1
