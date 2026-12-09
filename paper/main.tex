@@ -31,27 +31,26 @@ User Reactivation}
 }
 
 \begin{abstract}
-Users who return after a long absence come back to a changed catalog. A recent
-gap-gated plugin blends a frozen sequential backbone with a learned global prior. With
-parameters fitted before a global temporal cut, popularity counted before each return
-and all selection on held-out users, we find on seven Amazon categories that the plugin's
-prior never significantly helps, that for 9--55\% of users absent $\geq\!365$ days the
-returning item had no interactions before the cut, and that popularity just before the
-return is a strong baseline. We propose \textbf{TRIP}, a three-ingredient recipe: a
-text-based item representation that can rank unseen items, a norm calibration for those
-items, and return-time popularity with separate weights for gaps of $<\!30$ and
-$\geq\!30$ days. For users absent $\geq\!365$ days the hybrid (ID plus text) form improves
-Hit@10 over the ID-only backbone (+28\% to +834\%) and over the popularity baseline on all
-seven categories after Holm correction (narrowly on Movies, and there not when the baseline's count ties are broken at random). On the original window grid
-both gains hold across seeds, cuts, a second backbone and other metrics, except against
-popularity on Movies and against the backbone on Grocery (some seeds and cuts) and, in
-Hit@5, on Grocery and Sports. Three pre-registered blind confirmations on four further categories confirm both
-gains, and the text and calibration components on one of the two chosen for many new items. Return-time popularity
-is the most consistent component. For these users we recommend the text-only form
-(TRIP-text) as a simpler starting point to validate: on the seven categories it has no
-detected disadvantage against the hybrid and is better on CDs (in all three seeds tried
-there), although its training was cut off by our epoch cap on four of them; evaluated afterwards on the four further categories it also beats both
-references, but loses to the hybrid on Pet Supplies.
+Users who return after a long absence come back to a changed catalog. We study next-item
+ranking for users returning after a gap of $\geq\!365$ days, with every parameter fitted
+before a global temporal cut, popularity counted before each return and all selection on
+held-out users. On seven Amazon categories we find that for 9--55\% of these users the
+returning item had no interactions before the cut, so that the ID-only sequential models
+we evaluate never rank it in the top ten; that the learned prior of a recent gap-gated
+plugin never significantly helps; and that popularity just before the return is a strong
+baseline. We propose \textbf{TRIP}, a three-ingredient recipe: a text-based item
+representation that can rank unseen items, a norm calibration for those items, and
+return-time popularity with separate weights for gaps of $<\!30$ and $\geq\!30$ days.
+TRIP improves Hit@10 over the ID-only backbone and over the popularity baseline on all
+seven categories after Holm correction (over the latter by $2.1$ to $17.9\times10^{-3}$;
+narrowly on Movies, where the advantage is not robust to tie-breaking or temporal
+clustering), and three pre-registered blind confirmations on four further categories
+confirm both gains. Return-time popularity is the most consistent component: against the
+ID-only backbone with the same popularity term, the gain from text survives correction on
+two of the seven categories and is not detected on three. A text-only form (TRIP-text) has
+no detected disadvantage for these users on the seven categories and is a simpler
+candidate, but it was not part of the blind confirmations and loses to the hybrid on one
+of their four categories.
 \end{abstract}
 
 \keywords{sequential recommendation, user reactivation, cold-start items,
@@ -129,16 +128,16 @@ its own weight for users with gaps $\geq\!30$ days. Our experiments establish,
 under that protocol, how much each ingredient matters for returning users, and how
 little the rest does. For users
 absent $\geq\!365$ days, the ID part of the hybrid representation brings no detected
-gain on the seven development categories, so we recommend the text-only form (TRIP-text)
-as a starting point to validate; on four further categories, evaluated afterwards, it
-loses to the hybrid on Pet Supplies.
+gain on the seven development categories, so the text-only form (TRIP-text) is a simpler
+candidate to validate first; it was not part of the blind confirmations, and on their four
+categories, evaluated afterwards, it loses to the hybrid on Pet Supplies.
 
 \textbf{Contributions.}
 \begin{itemize}
 \item \textbf{TRIP}, a three-ingredient recipe for reactivation --- a content item
 representation (ID plus text is the form we froze and confirmed blind; text alone,
-calibrated, is what we recommend for long-absent users, with the scope stated in
-Section~\ref{sec:content}),
+calibrated, is a simpler candidate for long-absent users that was not confirmed blind,
+with the scope stated in Section~\ref{sec:content}),
 cold-item norm calibration, and a return-time popularity term --- with no change to
 the backbone's training objective (Section~\ref{sec:method}).
 \item An evaluation on seven categories that fits every parameter before a global cut,
@@ -167,16 +166,19 @@ assume a reasonably fresh history and a stable item vocabulary.
 
 \textbf{Reactivation and cold start.} Recommending to users with little or old
 history is a long-standing problem~\cite{schein}. Cold-start methods synthesize
-representations from side information or a few interactions~\cite{dropoutnet,melu};
+representations from side information or a few interactions~\cite{dropoutnet,melu,heater,clcrec};
 DropoutNet~\cite{dropoutnet} trains with preference inputs dropped so that content
 alone yields usable representations, the same idea as our ID dropout. The
 gap-gated plugin~\cite{deltagate} isolates zero-observation reactivation by
 freezing the backbone and learning a gap-conditioned gate to a global prior; we
-evaluate it as a baseline and its gated-prior mechanism as an ablation.
+evaluate it as a baseline and its gated-prior mechanism as an ablation. A separate line
+predicts \emph{when} a user returns~\cite{returntime,nsr}, and models of temporal
+dynamics track drifting preferences and item popularity~\cite{timesvd}; neither says
+what to rank once the catalog itself has changed.
 
 \textbf{Content-based item representations.} Representing items by text makes
 sequential models transferable across domains and usable for unseen
-items~\cite{unisrec}. We use an off-the-shelf sentence encoder~\cite{sbert,minilm}
+items~\cite{unisrec,vqrec,recformer}. We use an off-the-shelf sentence encoder~\cite{sbert,minilm}
 and add its projection to the ID embedding.
 
 \textbf{Popularity.} Popularity is a strong and often under-reported
@@ -352,9 +354,9 @@ and the serving-time scalars $s$, $L$, $w_{\text{short}}$ and $w_{\text{long}}$.
 
 \textbf{Which parts we test.} The three ingredients are the content pathway
 (Eq.~\ref{eq:hybrid}), the calibration and the popularity term (Eq.~\ref{eq:score}).
-TRIP denotes the hybrid form of Eq.~\ref{eq:hybrid}; TRIP-text, which we recommend for
-long-absent users with the scope and the Pet Supplies exception of
-Section~\ref{sec:content}, is a backbone trained separately with text
+TRIP denotes the hybrid form of Eq.~\ref{eq:hybrid}; TRIP-text, the simpler candidate for
+long-absent users (scope and the Pet Supplies exception in
+Section~\ref{sec:content}), is a backbone trained separately with text
 embeddings only, with the same popularity term, selection and calibration (still applied
 only to items without interactions before $T$).
 
@@ -469,7 +471,21 @@ Movies' 30-day block-bootstrap interval includes zero ($[-1.1,+6.1]\times10^{-3}
 Table~\ref{tab:hyp}): a small advantage over users, not robust to temporal clustering. WindowPop's integer counts tie often with short windows, and our rule (ties by item index, which favours older items) is not neutral: with ties resolved in expectation, a sensitivity analysis registered after the reviews, TRIP's advantage stays significant after correction on six categories and on the four blind ones but not on Movies ($+1.8\times10^{-3}$, $[-0.1,+3.7]$); with every tie resolved for the target, an upper bound, WindowPop is above TRIP on Video Games and Movies (Table~\ref{tab:tiesym}). WindowPop is strong
 on Video Games, CDs and Movies, where 21--55\% of the targets are new items, and weak on
 Grocery, Toys and Sports (9--18\%), but also on Kindle despite 31\%; adding the same popularity term to the ID-only backbone
-(ID+pop) brings it close to WindowPop on the first three categories. Over all
+(ID+pop) brings it close to WindowPop on the first three categories.
+
+\textbf{Strongest reference.} The ID-only backbone cannot rank new items, so the gain over
+it is a loose measure of what TRIP adds. Against the stronger of the two popularity-aware
+references on each category, TRIP's margin is $17.9\times10^{-3}$ on Video Games and
+$2.1\times10^{-3}$ on Movies (WindowPop), and $15.5$, $1.7$ and $4.5\times10^{-3}$ on CDs,
+Kindle and Grocery (ID+pop); TRIP is below ID+pop on Toys ($0.0060$ against $0.0067$) and
+Sports ($0.0109$ against $0.0112$). The paired tests against ID+pop are the ``no text''
+column of Table~\ref{tab:ablation}: significant after correction on Video Games and CDs,
+before correction only on Movies and Grocery, and not detected on Kindle, Toys and Sports,
+where TRIP's gain over the backbone cannot be told apart from that of the popularity term
+alone. On the four blind categories TRIP is above ID+pop (Table~\ref{tab:blind}; tests in
+Section~\ref{sec:blind}).
+
+Over all
 reporting users, regardless of gap, TRIP is above both the ID-only backbone and
 WindowPop on every category but below ID+pop on CDs and Movies (Table~\ref{tab:xall}); checkpoints are selected
 for gaps $\geq\!30$ days, so all-user numbers do not describe models tuned for mixed traffic.
@@ -819,8 +835,8 @@ and calibration had effects confirmed after correction on some categories with m
 items (Cell Phones, not Electronics; we have no rule that predicts which). On the weaker
 GRU4Rec backbone text was confirmed too; calibration was not ablated there
 (Section~\ref{sec:gru}). What the content
-pathway needs is modest: for long-absent users a calibrated text-only backbone, our
-recommended starting point, has no detected disadvantage against the hybrid on the seven
+pathway needs is modest: for long-absent users a calibrated text-only backbone, the
+simpler candidate, has no detected disadvantage against the hybrid on the seven
 development categories and is better on CDs in all three seeds, but loses to it on Pet
 Supplies, robustly to temporal clustering (Table~\ref{tab:blocks2}), and even training-free text retrieval comes close
 on some categories (Section~\ref{sec:content}). The gap enters through a single
@@ -866,7 +882,14 @@ return by up to $L$ days, and shorter or sliding windows were not tried
 on contemporaneous, not past, users. The ID dropout rate (0.3) was not tuned; rates 0.1 and 0.5 change
 $\geq\!365$d Hit@10 by at most $3.6\times10^{-3}$ (nominally significant for 0.1 on Grocery and Sports, in opposite directions; Table~\ref{tab:dropout}). We use
 two backbones and one text encoder, select on Hit@10, and our UniSRec-style baseline
-lacks pre-training. Our reconstruction follows the released artifact of the original
+lacks pre-training. We did not run time-aware sequential models such as
+TiSASRec~\cite{tisasrec}, dedicated item cold-start methods~\cite{heater,clcrec} or
+pre-trained text-based sequential recommenders~\cite{recformer,vqrec}; the last would need
+pre-training restricted to data before $T$. All eleven categories come from one source,
+Amazon reviews, where a gap is a gap between reviews; whether the findings hold on click
+or purchase logs of other platforms is untested. Absolute accuracy is low (on Toys, 71
+hits among 11{,}770 long-absent users; Table~\ref{tab:hyp}), so a small difference in
+Hit@10 corresponds to few users. Our reconstruction follows the released artifact of the original
 plugin~\cite{deltagate}, whose claim-bearing pipeline is not public; we make no claim
 about the authors' unreleased pipeline.
 
@@ -877,10 +900,13 @@ that long-absent users choose, and recent popularity is a strong signal. TRIP re
 (and ID), calibrates unseen items, and adds return-time popularity. It improves Hit@10 for users absent $\geq\!365$ days over the ID-only backbone and a
 strong popularity baseline on all seven categories (across seeds and cuts on the original
 grid, except against popularity on Movies and the backbone on Grocery), and
-pre-registered blind tests on four further categories confirm both gains. For these users
-we recommend a calibrated text-only backbone with the popularity term as a starting
-point: on the seven development categories it is never detectably worse than the hybrid
-and better on CDs in all three seeds, but afterwards it loses on Pet Supplies.
+pre-registered blind tests on four further categories confirm both gains. Against the
+ID-only backbone with the same popularity term, the content pathway adds a gain that
+survives correction on Video Games and CDs and is not detected on Kindle, Toys and Sports.
+For these users a calibrated text-only backbone with the popularity term is a simpler
+candidate to validate first, not a confirmed recommendation: on the seven development
+categories it is never detectably worse than the hybrid and better on CDs in all three
+seeds, but it was not tested blind and afterwards loses on Pet Supplies.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

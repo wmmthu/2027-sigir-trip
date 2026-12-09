@@ -14,32 +14,34 @@ sequential backbone (SASRec, also tested on GRU4Rec):
    item's popularity in the window before the user's return and `w` takes one value for gaps < 30 days and one
    for ≥ 30 days.
 
-**TRIP-text** is the same recipe with a text-only backbone; for users absent ≥ 365 days it is the form the paper
-recommends as a starting point to validate.
+**TRIP-text** is the same recipe with a text-only backbone; for users absent ≥ 365 days it is a simpler candidate
+to validate first. It was not part of the blind confirmations.
 
 ## Key results
 
 Hit@10 of users absent ≥ 365 days, reporting half, extended window grid (7–180 days), seed 1 (paper Table 2 and
 the bottom block of Table 7). All hyperparameters are selected on a separate half of the post-cut users.
 
-| Category | ID-only SASRec | WindowPop | **TRIP** | TRIP-text |
-|---|---:|---:|---:|---:|
-| Video Games | 0.0093 | 0.0690 | **0.0869** | 0.0869 |
-| CDs & Vinyl | 0.0078 | 0.0302 | **0.0467** | 0.0545 |
-| Movies & TV | 0.0114 | 0.0495 | **0.0516** | 0.0534 |
-| Kindle Store | 0.0155 | 0.0115 | **0.0249** | 0.0275 |
-| Grocery | 0.0162 | 0.0056 | **0.0207** | 0.0223 |
-| Toys & Games | 0.0041 | 0.0030 | **0.0060** | 0.0077 |
-| Sports & Outdoors | 0.0085 | 0.0024 | **0.0109** | 0.0105 |
-| *Blind confirmations (pre-registered, opened after the method was frozen)* | | | | |
-| Office Products | 0.0169 | 0.0071 | **0.0222** | 0.0213 |
-| Pet Supplies | 0.0172 | 0.0094 | **0.0243** | 0.0206 |
-| Cell Phones & Accessories | 0.0136 | 0.0177 | **0.0308** | 0.0361 |
-| Electronics | 0.0065 | 0.0111 | **0.0127** | 0.0129 |
+| Category | ID-only SASRec | WindowPop | ID+pop | **TRIP** | TRIP-text |
+|---|---:|---:|---:|---:|---:|
+| Video Games | 0.0093 | 0.0690 | 0.0676 | **0.0869** | 0.0869 |
+| CDs & Vinyl | 0.0078 | 0.0302 | 0.0312 | **0.0467** | 0.0545 |
+| Movies & TV | 0.0114 | 0.0495 | 0.0492 | **0.0516** | 0.0534 |
+| Kindle Store | 0.0155 | 0.0115 | 0.0232 | **0.0249** | 0.0275 |
+| Grocery | 0.0162 | 0.0056 | 0.0162 | **0.0207** | 0.0223 |
+| Toys & Games | 0.0041 | 0.0030 | 0.0067 | **0.0060** | 0.0077 |
+| Sports & Outdoors | 0.0085 | 0.0024 | 0.0112 | **0.0109** | 0.0105 |
+| *Blind confirmations (pre-registered, opened after the method was frozen)* | | | | | |
+| Office Products | 0.0169 | 0.0071 | 0.0191 | **0.0222** | 0.0213 |
+| Pet Supplies | 0.0172 | 0.0094 | 0.0218 | **0.0243** | 0.0206 |
+| Cell Phones & Accessories | 0.0136 | 0.0177 | 0.0258 | **0.0308** | 0.0361 |
+| Electronics | 0.0065 | 0.0111 | 0.0117 | **0.0127** | 0.0129 |
 
 - TRIP beats the ID-only backbone and WindowPop on all seven development categories after Holm correction, and
   the three pre-registered blind confirmations confirm both gains on four further categories.
 - Return-time popularity is the most consistent component; text and calibration help on some categories only.
+  Against ID+pop (the ID-only backbone with the same popularity term), TRIP's gain survives correction on Video
+  Games and CDs, is not detected on Kindle, Toys and Sports, and TRIP is nominally below ID+pop on Toys and Sports.
 - TRIP-text (evaluated afterwards, not blind on the four further categories) is never detectably worse than the
   hybrid on the seven development categories, better on CDs, and worse on Pet Supplies.
 
