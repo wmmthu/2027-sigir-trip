@@ -313,7 +313,9 @@ cold-to-warm norm ratio is 0.73--0.94 on six categories and 1.32 on Kindle
 \textbf{Return-time popularity.} We divide time into windows of $L$ days. For a user
 returning in window $p$, let $c_{p-1}(j)$ be the number of interactions with item $j$
 in window $p{-}1$, excluding held-out target interactions
-(Section~\ref{sec:protocol}). The final score of
+(Section~\ref{sec:protocol}); a user returning in the first window ($p{=}0$) would fall
+back to the counts before $T$, which never happens here, as the earliest reporting user
+returns in window 641 of the shortest (7-day) grid. The final score of
 item $j$ is
 \begin{equation}
 \begin{split}
@@ -322,8 +324,8 @@ item $j$ is
 \end{split}
 \label{eq:score}
 \end{equation}
-where $z(\cdot)$ standardizes over the catalog (per user for the personal score, per
-window for popularity), so that the weights are comparable across categories. The
+where $z(\cdot)$ standardizes over the catalog, i.e.\ over $j\in\{1,\dots,V\}$ (per user
+for the personal score, per window for popularity), so that the weights are comparable across categories. The
 weight takes two values, $w(\Delta t)=w_{\text{short}}$ for $\Delta t<30$ days and
 $w_{\text{long}}$ for $\Delta t\geq30$ days; $w{=}0$ recovers the ranking of the calibrated backbone alone. Because
 popularity is counted for every item, new items that became popular during the user's
@@ -791,8 +793,9 @@ after Holm correction: TRIP improves the ID-only backbone by $126\%$ and WindowP
 $12.7\times10^{-3}$, text adds $5.0\times10^{-3}$ and calibration $3.3\times10^{-3}$
 (Table~\ref{tab:newabl}); block-bootstrap intervals agree (Table~\ref{tab:cluster}).
 On its new targets (Table~\ref{tab:subgroup}) TRIP
-reaches $0.0253$, against $0.0040$ without calibration and at most $0.0028$ for any
-system lacking text or return-time popularity; on seen targets ID+pop is better than TRIP ($0.0388$ against $0.0336$),
+reaches $0.0253$ and every system lacking text or return-time popularity at most
+$0.0028$; the uncalibrated hybrid, a column Table~\ref{tab:subgroup} does not carry,
+reaches $0.0040$ on them (from the per-user outcomes in the archive). On seen targets ID+pop is better than TRIP ($0.0388$ against $0.0336$),
 so TRIP gives up part of the seen-target accuracy for the new items.
 
 The third registration took the category with the next highest share of new targets,
